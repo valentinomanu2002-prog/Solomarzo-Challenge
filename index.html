@@ -53,8 +53,9 @@
   .banner { position: relative; overflow: hidden; min-height: 90px; background: radial-gradient(900px 420px at 75% 20%, #12315a, transparent 70%), radial-gradient(700px 320px at 15% 90%, #0b3b3d, transparent 70%), #061224; }
   .banner img.photo { display: block; width: 100%; height: min(33.3vw, 560px); object-fit: cover; object-position: 60% 25%; }
   .banner .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(1,10,19,.75) 0%, rgba(1,10,19,0) 22%, rgba(1,10,19,0) 70%, #030d1a 100%); pointer-events: none; }
-  .banner nav.main { position: absolute; top: 0; left: 0; right: 0; }
-  .banner:not(:has(img.photo)) nav.main { position: relative; }
+  .navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 50; transition: background .2s, border-color .2s; border-bottom: 1px solid transparent; }
+  .navbar.solid { background: rgba(1,10,19,.94); border-bottom-color: var(--gold-dark); backdrop-filter: blur(6px); }
+  .banner { min-height: 80px; }
   nav.main { display: flex; align-items: center; gap: 14px; padding: 16px 18px; max-width: 1180px; margin: 0 auto; }
   nav.main .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--gold-2); font-family: var(--display); font-weight: 700; letter-spacing: 1px; white-space: nowrap; text-shadow: 0 2px 8px rgba(0,0,0,.9); }
   nav.main .brand img { width: 38px; height: 38px; }
@@ -231,9 +232,11 @@
     .hero { margin-top: 8px; }
     nav.main { flex-wrap: wrap; }
     nav.main .brand { display: none; }
-    .banner nav.main { position: relative; padding: 10px 12px; }
-    .tabs-main { margin-left: 0; width: 100%; flex-wrap: wrap; }
-    .tabs-main a { flex: 1; text-align: center; padding: 7px 6px; font-size: 13px; }
+    nav.main { padding: 8px 10px; }
+    .navbar { background: rgba(1,10,19,.94); border-bottom-color: var(--gold-dark); }
+    .top { padding-top: 54px; }
+    .tabs-main { margin-left: 0; width: 100%; }
+    .tabs-main a { flex: 1 0 auto; text-align: center; padding: 7px 10px; font-size: 13px; }
     .mrow { grid-template-columns: 40px 1fr auto 10px; }
     .mrow .ci { width: 40px; height: 40px; }
     .mrow .c-kda { display: none; }
@@ -254,20 +257,22 @@
 </style>
 </head>
 <body>
+<div class="navbar" id="navbar">
+  <nav class="main">
+    <a class="brand" href="#clasificacion"><img src="img/logo.png" alt=""><span id="brandName">Solomarzo</span></a>
+    <div class="tabs-main" id="mainTabs">
+      <a href="#clasificacion" data-t="clasificacion">Clasificación</a>
+      <a href="#partidas" data-t="partidas">Partidas</a>
+      <a href="#estadisticas" data-t="estadisticas">Estadísticas</a>
+      <a href="#graficos" data-t="graficos">Gráficos</a>
+      <a href="#reglas" data-t="reglas">Reglas</a>
+    </div>
+    </nav>
+</div>
 <header class="top">
   <div class="banner">
     <img class="photo" src="img/banner.jpg" alt="Solomarzo Challenge" onerror="this.remove()">
     <div class="shade"></div>
-    <nav class="main">
-      <a class="brand" href="#clasificacion"><img src="img/logo.png" alt=""><span id="brandName">Solomarzo</span></a>
-      <div class="tabs-main" id="mainTabs">
-        <a href="#clasificacion" data-t="clasificacion">Clasificación</a>
-        <a href="#partidas" data-t="partidas">Partidas</a>
-        <a href="#estadisticas" data-t="estadisticas">Estadísticas</a>
-        <a href="#graficos" data-t="graficos">Gráficos</a>
-        <a href="#reglas" data-t="reglas">Reglas</a>
-      </div>
-    </nav>
   </div>
   <div class="hero" style="max-width:1180px;margin-left:auto;margin-right:auto">
     <div class="hero-title">
@@ -318,7 +323,6 @@
       <button data-c="puntos">Puntos</button>
       <button data-c="rango">Rango</button>
       <button data-c="winrate">Winrate</button>
-      <button data-c="vd">Victorias y derrotas</button>
     </div>
     <div class="panel deco">
       <div id="chartHead"></div>
@@ -400,12 +404,17 @@ function allMatches() {
   return DATA.players.flatMap((p) => p.matches.filter((m) => m.counted).map((m) => ({ ...m, player: p })));
 }
 
+function navScroll() { document.getElementById('navbar').classList.toggle('solid', window.scrollY > 30); }
+window.addEventListener('scroll', navScroll, { passive: true });
 function route() {
   const t = (location.hash || '#clasificacion').slice(1);
   const ok = ['clasificacion', 'partidas', 'estadisticas', 'graficos', 'reglas'].includes(t) ? t : 'clasificacion';
   document.querySelectorAll('section.tab').forEach((s) => s.classList.toggle('on', s.id === 't-' + ok));
   document.querySelectorAll('#mainTabs a').forEach((a) => a.classList.toggle('on', a.dataset.t === ok));
   if (ok === 'graficos') drawChart();
+  const mainTop = document.querySelector('main').getBoundingClientRect().top + window.scrollY - document.getElementById('navbar').offsetHeight - 8;
+  if (window.scrollY > mainTop) window.scrollTo({ top: mainTop });
+  navScroll();
 }
 
 // ---------- Clasificacion ----------
@@ -599,8 +608,8 @@ function statGeneral(all) {
 function statPlayers() {
   const ps = DATA.players.slice().sort((a, b) => a.slot - b.slot);
   return `<div class="grid g2">${ps.map((p) => {
-    const top = p.champions.slice(0, 3);
-    const roles = Object.entries(p.roles).sort((a, b) => b[1] - a[1]);
+    const top = (p.champions || []).slice(0, 3);
+    const roles = Object.entries(p.roles || {}).sort((a, b) => b[1] - a[1]);
     return `<div class="panel deco pcard">
       <div class="head">${avatar(p)}<div style="min-width:0"><div class="name">${esc(p.nick)}</div><div class="muted small">${esc(p.riotId)}</div><div class="small">${tierHtml(p.rank.solo.current)}${p.level ? ` <span class="muted">· Nv ${p.level}</span>` : ''}</div></div>
         <div style="margin-left:auto;text-align:right;white-space:nowrap"><div class="total">${num(p.total)}</div><div class="muted small">${p.wins}V ${p.losses}D</div><div class="muted small">${p.games ? pct(p.winrate) : '-'}</div></div></div>
@@ -685,15 +694,14 @@ function drawChart() {
   const box = document.getElementById('chartBox'), head = document.getElementById('chartHead'), note = document.getElementById('chartNote');
   const ps = DATA.players.slice().sort((a, b) => a.slot - b.slot);
   head.innerHTML = ''; note.textContent = '';
-  document.getElementById('legend').innerHTML = chartTab === 'vd' ? '' : ps.map((p) => `<span><i style="background:${color(p)}"></i>${esc(p.nick)}</span>`).join('');
+  document.getElementById('legend').innerHTML = ps.map((p) => `<span><i style="background:${color(p)}"></i>${esc(p.nick)}</span>`).join('');
   const days = DATA.days;
-  if (chartTab === 'vd') return drawVD(box, ps);
   if (chartTab === 'rango') {
     head.innerHTML = `<div class="chips" style="margin-bottom:10px"><button class="chip ${rankQueue === 'solo' ? 'on' : ''}" data-q="solo"><span class="q-solo">Solo/Duo</span></button><button class="chip ${rankQueue === 'flex' ? 'on' : ''}" data-q="flex"><span class="q-flex">Flex</span></button></div>`;
     note.textContent = 'Rango de cada uno a lo largo del challenge. Se registra cada vez que cambian los LP.';
     const start = Date.parse(DATA.start), end = Math.min(Date.parse(DATA.end), Math.max(Date.now(), DATA.updatedAt));
     const series = ps.map((p) => {
-      const pts = p.rankHistory.map((h) => ({ x: Math.max(h.t, start), y: rankScore(h[rankQueue]), r: h[rankQueue] })).filter((q) => q.y != null);
+      const pts = (p.rankHistory || []).map((h) => ({ x: Math.max(h.t, start), y: rankScore(h[rankQueue]), r: h[rankQueue] })).filter((q) => q.y != null);
       if (pts.length) pts.push({ x: end, y: pts[pts.length - 1].y, r: pts[pts.length - 1].r });
       return { p, pts };
     });
@@ -708,7 +716,7 @@ function drawChart() {
   if (!days.length) { box.innerHTML = '<div class="empty">El gráfico aparece cuando arranque el challenge.</div>'; return; }
   const key = chartTab === 'winrate' ? 'dailyWr' : 'daily';
   note.textContent = chartTab === 'winrate' ? 'Porcentaje de victorias acumulado, día por día.' : 'Puntos acumulados por día (sin el bonus de rango, que se suma en la tabla).';
-  const series = ps.map((p) => ({ p, pts: p[key].map((v, i) => ({ x: i, y: v })).filter((q) => q.y != null) }));
+  const series = ps.map((p) => ({ p, pts: (p[key] || []).map((v, i) => ({ x: i, y: v })).filter((q) => q.y != null) }));
   lineChart(box, { xmin: 0, xmax: Math.max(1, days.length - 1), series, ref: chartTab === 'winrate' ? 50 : 0,
     fixed: chartTab === 'winrate' ? [0, 100] : null,
     xTicks: () => days.map((_, i) => i), xLabel: (i) => dayLabel(days[i]),
