@@ -39,9 +39,11 @@ Todo está en `config.json`. Los puntos se recalculan desde cero en cada corrida
 - `metricWin` / `metricLose` / `metricTie`: puntos por cada métrica (KDA, participación en kills, visión, impacto) en la que le ganás, perdés o empatás a tu rival de línea.
 - `streakFrom` / `streakBonus`: bonus de racha.
 - `queueMultiplier`: `420` es Solo/Duo y `440` es Flex.
+- `duoMultiplier`: cuánto vale una partida de Solo/Duo jugada en dúo (con alguien del challenge, o dúo probable).
 - `divisionPoints`: puntos por división neta ganada o perdida.
 - `minGames`: partidas mínimas para poder ganar.
 - `maxGamesPerDay`: cuántas partidas por día suman (`null` = sin tope).
+- `maxGamesTotal`: cuántas partidas suman en todo el challenge (`null` = sin tope).
 
 ## Fotos
 

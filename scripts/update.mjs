@@ -1,9 +1,10 @@
 // Trae las partidas de Riot, guarda los datos crudos y recalcula la tabla.
 // Uso: RIOT_API_KEY=xxx node scripts/update.mjs
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { summarizeMatch, computeStandings } from './scoring.mjs';
+import { summarizeMatch, computeStandings, compactMatch, dayKey } from './scoring.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -92,9 +93,23 @@ export async function run({ apiKey, fetchImpl, now = Date.now(), log = console.l
           return e ? { tier: e.tier, rank: e.rank, lp: e.leaguePoints, wins: e.wins, losses: e.losses } : null;
         };
         st.rank = { solo: pick('RANKED_SOLO_5x5'), flex: pick('RANKED_FLEX_SR'), at: now };
+        // Historial de rango: se agrega un punto solo cuando cambia algo.
+        st.rankHistory ??= [];
+        const key = (r) => (r ? `${r.tier}-${r.rank}-${r.lp}` : '-');
+        const last = st.rankHistory[st.rankHistory.length - 1];
+        if (!last || key(last.solo) !== key(st.rank.solo) || key(last.flex) !== key(st.rank.flex)) {
+          const slim = (r) => (r ? { tier: r.tier, rank: r.rank, lp: r.lp } : null);
+          st.rankHistory.push({ t: now, solo: slim(st.rank.solo), flex: slim(st.rank.flex) });
+        }
         st.baseline ??= { solo: null, flex: null };
         for (const k of ['solo', 'flex']) {
           if (now < startTs || !st.baseline[k]) st.baseline[k] = st.rank[k];
+        }
+        // Historial de rango: una foto por dia (la ultima del dia).
+        if (now >= startTs) {
+          st.rankHistory ??= {};
+          const short = (r) => (r ? { tier: r.tier, rank: r.rank, lp: r.lp } : null);
+          st.rankHistory[dayKey(now)] = { solo: short(st.rank.solo), flex: short(st.rank.flex) };
         }
       }
 
@@ -106,7 +121,8 @@ export async function run({ apiKey, fetchImpl, now = Date.now(), log = console.l
           ids.push(...page);
           if (page.length < 100) break;
         }
-        const nuevos = ids.filter((mid) => !(mid in st.matches));
+        // Nuevas, o guardadas con un formato viejo (se vuelven a bajar para tener todos los datos).
+        const nuevos = ids.filter((mid) => !st.matches[mid] || st.matches[mid].v !== SUMMARY_VERSION);
         log(`  ${ids.length} partidas en el periodo, ${nuevos.length} nuevas`);
         for (const mid of nuevos) {
           let match = matchCache.get(mid);
@@ -122,6 +138,27 @@ export async function run({ apiKey, fetchImpl, now = Date.now(), log = console.l
       st.error = e.message;
       log(`  ERROR: ${e.message}`);
       if (/API key/.test(e.message)) throw e;
+    }
+  }
+
+  // Detalle de cada partida (para abrirla en la pagina), un archivo por partida.
+  const matchesDir = path.join(root, 'data', 'matches');
+  await mkdir(matchesDir, { recursive: true });
+  let backfill = 0;
+  for (const st of Object.values(store.players)) {
+    for (const [mid, m] of Object.entries(st.matches || {})) {
+      if (!m || m.start < startTs || m.start > endTs) continue;
+      const file = path.join(matchesDir, `${mid}.json`);
+      if (existsSync(file)) continue;
+      let match = matchCache.get(mid);
+      if (!match) {
+        if (backfill >= 60) continue; // el resto en la proxima corrida
+        backfill++;
+        try { match = await get(`${regional}/lol/match/v5/matches/${mid}`); } catch (e) { log(`  detalle ${mid}: ${e.message}`); }
+        if (!match) continue;
+        matchCache.set(mid, match);
+      }
+      await writeFile(file, JSON.stringify(compactMatch(match)));
     }
   }
 

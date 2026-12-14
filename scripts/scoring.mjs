@@ -1,9 +1,11 @@
-// Sistema de puntos del challenge.
+// Sistema de puntos y estadisticas del challenge.
 // Todo se recalcula desde los datos crudos en cada corrida, asi que si
 // cambian las reglas en config.json se aplican a todas las partidas.
 
 export const QUEUE_SOLO = 420;
 export const QUEUE_FLEX = 440;
+export const SUMMARY_VERSION = 3;
+const uid = (puuid) => String(puuid || '').slice(0, 16);
 
 const TIERS = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'];
 const DIVS = { IV: 0, III: 1, II: 2, I: 3 };
@@ -13,8 +15,15 @@ export function divisionValue(entry) {
   if (!entry || !entry.tier) return null;
   const t = TIERS.indexOf(entry.tier);
   if (t < 0) return null;
-  if (t >= 7) return 28 + (t - 7);
+  if (t >= 7) return 28;
   return t * 4 + (DIVS[entry.rank] ?? 0);
+}
+
+// Rango como numero continuo (100 por division + LP) para graficar.
+export function rankScore(entry) {
+  const dv = divisionValue(entry);
+  if (dv == null) return null;
+  return dv * 100 + (entry.lp ?? 0);
 }
 
 // Argentina no tiene horario de verano: UTC-3 fijo.
@@ -28,19 +37,17 @@ export function summarizeMatch(match, puuid) {
   const parts = info.participants;
   const p = parts.find((x) => x.puuid === puuid);
   if (!p) return null;
-  const metrics = (x) => {
-    const teamKills = parts.filter((y) => y.teamId === x.teamId).reduce((s, y) => s + y.kills, 0);
-    return {
-      kda: (x.kills + x.assists) / Math.max(1, x.deaths),
-      kp: (x.kills + x.assists) / Math.max(1, teamKills),
-      vision: x.visionScore ?? 0,
-      impact:
-        (x.totalDamageDealtToChampions ?? 0) +
-        (x.totalHealsOnTeammates ?? 0) +
-        (x.totalDamageShieldedOnTeammates ?? 0) +
-        0.25 * (x.damageSelfMitigated ?? 0),
-    };
-  };
+  const teamKills = (teamId) => parts.filter((y) => y.teamId === teamId).reduce((s, y) => s + y.kills, 0);
+  const metrics = (x) => ({
+    kda: (x.kills + x.assists) / Math.max(1, x.deaths),
+    kp: (x.kills + x.assists) / Math.max(1, teamKills(x.teamId)),
+    vision: x.visionScore ?? 0,
+    impact:
+      (x.totalDamageDealtToChampions ?? 0) +
+      (x.totalHealsOnTeammates ?? 0) +
+      (x.totalDamageShieldedOnTeammates ?? 0) +
+      0.25 * (x.damageSelfMitigated ?? 0),
+  });
   const enemies = parts.filter((x) => x.teamId !== p.teamId);
   const pos = p.teamPosition || '';
   const opp = pos ? enemies.find((x) => x.teamPosition === pos) : null;
@@ -48,27 +55,53 @@ export function summarizeMatch(match, puuid) {
   if (opp) {
     oppMetrics = metrics(opp);
   } else {
-    // Sin rival de linea identificable: promedio del equipo rival.
     const all = enemies.map(metrics);
     oppMetrics = {};
     for (const k of ['kda', 'kp', 'vision', 'impact']) oppMetrics[k] = all.reduce((s, m) => s + m[k], 0) / all.length;
   }
+  const cs = (x) => (x.totalMinionsKilled ?? 0) + (x.neutralMinionsKilled ?? 0);
   return {
+    v: SUMMARY_VERSION,
     id: match.metadata.matchId,
     queue: info.queueId,
     start: info.gameStartTimestamp ?? info.gameCreation,
     duration: info.gameDuration,
-    remake: !!(p.gameEndedInEarlySurrender),
+    remake: !!p.gameEndedInEarlySurrender,
     win: !!p.win,
     champion: p.championName,
     position: pos,
     k: p.kills,
     d: p.deaths,
     a: p.assists,
-    cs: (p.totalMinionsKilled ?? 0) + (p.neutralMinionsKilled ?? 0),
+    cs: cs(p),
+    gold: p.goldEarned ?? 0,
+    dmg: p.totalDamageDealtToChampions ?? 0,
+    taken: p.totalDamageTaken ?? 0,
+    heal: (p.totalHealsOnTeammates ?? 0) + (p.totalDamageShieldedOnTeammates ?? 0),
+    vision: p.visionScore ?? 0,
+    wards: p.wardsPlaced ?? 0,
+    level: p.champLevel ?? 0,
+    multi: p.largestMultiKill ?? 0,
+    pentas: p.pentaKills ?? 0,
+    firstBlood: !!(p.firstBloodKill || p.firstBloodAssist),
+    items: [p.item0, p.item1, p.item2, p.item3, p.item4, p.item5, p.item6].map((x) => x ?? 0),
     me: metrics(p),
     opp: oppMetrics,
     oppChampion: opp ? opp.championName : null,
+    teams: parts.map((x) => ({
+      c: x.championName,
+      n: x.riotIdGameName || x.summonerName || '',
+      t: x.teamId === p.teamId ? 1 : 2,
+      p: x.teamPosition || '',
+      k: x.kills,
+      d: x.deaths,
+      a: x.assists,
+      dmg: x.totalDamageDealtToChampions ?? 0,
+      cs: cs(x),
+      g: x.goldEarned ?? 0,
+      me: x.puuid === puuid ? 1 : 0,
+      u: uid(x.puuid),
+    })),
   };
 }
 
@@ -104,21 +137,45 @@ export function computeStandings(config, store, now = Date.now()) {
       .filter((m) => m && !m.remake && m.duration >= 300 && m.start >= startTs && m.start <= endTs && (m.queue === QUEUE_SOLO || m.queue === QUEUE_FLEX))
       .sort((a, b) => a.start - b.start);
 
+    // Deteccion de duo en Solo/Duo (Riot no informa si jugaste en grupo):
+    // 1) seguro: un compañero de equipo es otro jugador del challenge;
+    // 2) probable: el mismo compañero aparece en otra partida de Solo/Duo tuya dentro de 6 horas.
+    const friendIds = new Map(config.players.filter((o) => o.riotId !== cfgP.riotId).map((o) => [uid(store.players[o.riotId]?.puuid), o.nick || o.riotId.split('#')[0]]));
+    const soloList = raw.filter((m) => m.queue === QUEUE_SOLO && m.teams);
+    for (const m of raw) {
+      m.duo = null;
+      if (m.queue !== QUEUE_SOLO || !m.teams) continue;
+      const mates = m.teams.filter((x) => x.t === 1 && !x.me && x.u);
+      const friend = mates.find((x) => friendIds.has(x.u));
+      if (friend) { m.duo = { with: friendIds.get(friend.u), sure: true }; continue; }
+      const ids = new Set(mates.map((x) => x.u));
+      const other = soloList.find((o) => o !== m && Math.abs(o.start - m.start) <= 6 * 3600 * 1000 && o.teams.some((x) => x.t === 1 && !x.me && ids.has(x.u)));
+      if (other) {
+        const mate = other.teams.find((x) => x.t === 1 && !x.me && ids.has(x.u));
+        m.duo = { with: m.teams.find((x) => x.u === mate.u)?.n || 'alguien', sure: false };
+      }
+    }
+
     const perDay = {};
+    let countedSoFar = 0;
     let streak = 0;
     const scored = [];
     for (const m of raw) {
       const dk = dayKey(m.start);
       perDay[dk] = (perDay[dk] || 0) + 1;
-      const counted = s.maxGamesPerDay == null || perDay[dk] <= s.maxGamesPerDay;
-      streak = m.win ? Math.max(1, streak + 1) : Math.min(-1, streak - 1);
+      let counted = s.maxGamesPerDay == null || perDay[dk] <= s.maxGamesPerDay;
+      let reason = counted ? null : 'day';
+      if (counted && s.maxGamesTotal != null && countedSoFar >= s.maxGamesTotal) { counted = false; reason = 'total'; }
+      if (counted) countedSoFar++;
+      if (counted) streak = m.win ? Math.max(1, streak + 1) : Math.min(-1, streak - 1);
       const base = m.win ? s.win : s.loss;
       const { bonus, detail } = performanceBonus(m, s);
-      const streakPts = m.win && streak >= s.streakFrom ? s.streakBonus : 0;
-      const mult = s.queueMultiplier[String(m.queue)] ?? 1;
+      const streakPts = counted && m.win && streak >= s.streakFrom ? s.streakBonus : 0;
+      const mult = m.duo ? (s.duoMultiplier ?? 1) : (s.queueMultiplier[String(m.queue)] ?? 1);
       const points = counted ? round2((base + bonus + streakPts) * mult) : 0;
-      scored.push({ ...m, day: dk, counted, base, bonus, bonusDetail: detail, streak, streakPts, mult, points });
+      scored.push({ ...m, day: dk, counted, reason, base, bonus, bonusDetail: detail, streak, streakPts, mult, points });
     }
+    const cnt = scored.filter((m) => m.counted);
 
     // Bonus por divisiones netas ganadas/perdidas desde el inicio.
     const rankInfo = {};
@@ -133,23 +190,41 @@ export function computeStandings(config, store, now = Date.now()) {
       rankInfo[key] = { current: cur, baseline: base, divisions: dv, points: pts };
     }
 
-    const games = scored.length;
-    const wins = scored.filter((m) => m.win).length;
-    const sumK = scored.reduce((a, m) => a + m.k, 0);
-    const sumD = scored.reduce((a, m) => a + m.d, 0);
-    const sumA = scored.reduce((a, m) => a + m.a, 0);
-    const matchPts = round2(scored.reduce((a, m) => a + m.points, 0));
+    const games = cnt.length;
+    const wins = cnt.filter((m) => m.win).length;
+    const sum = (f) => cnt.reduce((a, m) => a + (f(m) || 0), 0);
+    const mins = sum((m) => m.duration / 60);
+    const matchPts = round2(sum((m) => m.points));
     const total = round2(matchPts + rankPts);
 
-    // Puntos acumulados por dia (sin el bonus de rango, que se suma al final).
-    let acc = 0;
-    const daily = days.map((d) => {
-      acc += scored.filter((m) => m.day === d).reduce((a, m) => a + m.points, 0);
-      return round2(acc);
-    });
+    // Series diarias: puntos acumulados, winrate acumulado, V y D del dia.
+    let acc = 0, w = 0, g = 0;
+    const daily = [], dailyWr = [], dailyW = [], dailyL = [];
+    for (const d of days) {
+      const today = cnt.filter((m) => m.day === d);
+      acc += today.reduce((a, m) => a + m.points, 0);
+      w += today.filter((m) => m.win).length;
+      g += today.length;
+      daily.push(round2(acc));
+      dailyWr.push(g ? round2((w / g) * 100) : null);
+      dailyW.push(today.filter((m) => m.win).length);
+      dailyL.push(today.filter((m) => !m.win).length);
+    }
 
     let maxStreak = 0, cur = 0;
-    for (const m of scored) { cur = m.win ? cur + 1 : 0; maxStreak = Math.max(maxStreak, cur); }
+    for (const m of cnt) { cur = m.win ? cur + 1 : 0; maxStreak = Math.max(maxStreak, cur); }
+
+    // Campeones y roles.
+    const champs = {};
+    for (const m of cnt) {
+      const c = (champs[m.champion] ??= { champion: m.champion, games: 0, wins: 0, k: 0, d: 0, a: 0, points: 0 });
+      c.games++; c.wins += m.win ? 1 : 0; c.k += m.k; c.d += m.d; c.a += m.a; c.points += m.points;
+    }
+    const roles = {};
+    for (const m of cnt) roles[m.position || 'OTRO'] = (roles[m.position || 'OTRO'] || 0) + 1;
+
+    // Historial de rango (desde el inicio del challenge).
+    const rh = (st.rankHistory || []).filter((h) => h.t >= startTs - 6 * 3600 * 1000 && h.t <= endTs + 3 * 3600 * 1000);
 
     return {
       riotId: cfgP.riotId,
@@ -159,24 +234,46 @@ export function computeStandings(config, store, now = Date.now()) {
       icon: st.icon ?? null,
       level: st.level ?? null,
       games,
+      allGames: scored.length,
       wins,
       losses: games - wins,
       winrate: games ? wins / games : 0,
-      soloGames: scored.filter((m) => m.queue === QUEUE_SOLO).length,
-      flexGames: scored.filter((m) => m.queue === QUEUE_FLEX).length,
-      kda: (sumK + sumA) / Math.max(1, sumD),
-      avgK: games ? sumK / games : 0,
-      avgD: games ? sumD / games : 0,
-      avgA: games ? sumA / games : 0,
-      avgBonus: games ? scored.reduce((a, m) => a + m.bonus, 0) / games : 0,
+      soloGames: cnt.filter((m) => m.queue === QUEUE_SOLO).length,
+      duoGames: cnt.filter((m) => m.duo).length,
+      flexGames: cnt.filter((m) => m.queue === QUEUE_FLEX).length,
+      soloWins: cnt.filter((m) => m.queue === QUEUE_SOLO && m.win).length,
+      flexWins: cnt.filter((m) => m.queue === QUEUE_FLEX && m.win).length,
+      kda: (sum((m) => m.k) + sum((m) => m.a)) / Math.max(1, sum((m) => m.d)),
+      avgK: games ? sum((m) => m.k) / games : 0,
+      avgD: games ? sum((m) => m.d) / games : 0,
+      avgA: games ? sum((m) => m.a) / games : 0,
+      avgBonus: games ? sum((m) => m.bonus) / games : 0,
+      kp: games ? sum((m) => m.me.kp) / games : 0,
+      csMin: mins ? sum((m) => m.cs) / mins : 0,
+      dmgMin: mins ? sum((m) => m.dmg) / mins : 0,
+      goldMin: mins ? sum((m) => m.gold) / mins : 0,
+      visionMin: mins ? sum((m) => m.vision) / mins : 0,
+      avgDuration: games ? (mins * 60) / games : 0,
+      kills: sum((m) => m.k),
+      deaths: sum((m) => m.d),
+      pentas: sum((m) => m.pentas),
+      firstBloods: cnt.filter((m) => m.firstBlood).length,
       maxStreak,
       perGame: games ? round2(matchPts / games) : 0,
       matchPoints: matchPts,
       rankPoints: rankPts,
+      streakPoints: round2(sum((m) => m.streakPts * m.mult)),
+      bonusPoints: round2(sum((m) => m.bonus * m.mult)),
       total,
       eligible: games >= s.minGames,
       rank: rankInfo,
+      rankHistory: rh,
+      champions: Object.values(champs).sort((a, b) => b.games - a.games || b.wins - a.wins),
+      roles,
       daily,
+      dailyWr,
+      dailyW,
+      dailyL,
       matches: scored.slice().reverse(),
     };
   });

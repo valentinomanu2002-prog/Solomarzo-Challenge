@@ -2,7 +2,7 @@
   "title": "Solomarzo Challenge",
   "platform": "la2",
   "regionalRouting": "americas",
-  "start": "2026-12-01T00:00:00-03:00",
+  "start": "2026-12-15T00:00:00-03:00",
   "end": "2027-01-31T23:59:59-03:00",
   "timezone": "America/Argentina/Buenos_Aires",
   "players": [
@@ -14,16 +14,18 @@
   ],
   "scoring": {
     "win": 10,
-    "loss": -10,
-    "metricWin": 0.5,
-    "metricLose": -0.5,
+    "loss": -7,
+    "metricWin": 1,
+    "metricLose": -1,
     "metricTie": 0,
     "streakFrom": 3,
     "streakBonus": 2,
     "queueMultiplier": { "420": 1, "440": 0.75 },
-    "divisionPoints": { "420": 5, "440": 3 },
-    "minGames": 20,
-    "maxGamesPerDay": 6
+    "duoMultiplier": 0.85,
+    "divisionPoints": { "420": 10, "440": 5 },
+    "minGames": 50,
+    "maxGamesPerDay": 7,
+    "maxGamesTotal": 120
   },
   "subtitle": "Solo/Duo y Flex · LAS"
 }
