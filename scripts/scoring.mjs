@@ -78,11 +78,12 @@ function performanceBonus(m, s) {
   for (const k of ['kda', 'kp', 'vision', 'impact']) {
     const a = m.me[k];
     const b = m.opp[k];
-    let v = 0;
-    if (a > b + 1e-9) v = 1;
-    else if (Math.abs(a - b) <= 1e-9 && s.tieCountsHalf) v = 0.5;
+    let v;
+    if (a > b + 1e-9) v = s.metricWin;
+    else if (a < b - 1e-9) v = s.metricLose;
+    else v = s.metricTie ?? 0;
     detail[k] = v;
-    bonus += v * s.bonusPerMetric;
+    bonus += v;
   }
   return { bonus, detail };
 }
@@ -100,7 +101,7 @@ export function computeStandings(config, store, now = Date.now()) {
   const players = config.players.map((cfgP, slot) => {
     const st = store.players[cfgP.riotId] || {};
     const raw = Object.values(st.matches || {})
-      .filter((m) => m && !m.remake && m.start >= startTs && m.start <= endTs && (m.queue === QUEUE_SOLO || m.queue === QUEUE_FLEX))
+      .filter((m) => m && !m.remake && m.duration >= 300 && m.start >= startTs && m.start <= endTs && (m.queue === QUEUE_SOLO || m.queue === QUEUE_FLEX))
       .sort((a, b) => a.start - b.start);
 
     const perDay = {};
@@ -155,6 +156,8 @@ export function computeStandings(config, store, now = Date.now()) {
       slot,
       nick: cfgP.nick || cfgP.riotId.split('#')[0],
       error: st.error || null,
+      icon: st.icon ?? null,
+      level: st.level ?? null,
       games,
       wins,
       losses: games - wins,
@@ -167,6 +170,7 @@ export function computeStandings(config, store, now = Date.now()) {
       avgA: games ? sumA / games : 0,
       avgBonus: games ? scored.reduce((a, m) => a + m.bonus, 0) / games : 0,
       maxStreak,
+      perGame: games ? round2(matchPts / games) : 0,
       matchPoints: matchPts,
       rankPoints: rankPts,
       total,

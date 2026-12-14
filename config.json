@@ -1,27 +1,29 @@
 {
-  "title": "Solo Q Challenge",
+  "title": "Solomarzo Challenge",
   "platform": "la2",
   "regionalRouting": "americas",
-  "start": "2026-12-01T00:00:00-03:00",
+  "start": "2026-12-15T00:00:00-03:00",
   "end": "2027-01-31T23:59:59-03:00",
   "timezone": "America/Argentina/Buenos_Aires",
   "players": [
-    { "riotId": "despilfarrador#2977", "nick": "Tino" },
-    { "riotId": "ramitagram01#LAS", "nick": "Rama" },
-    { "riotId": "Curlinting#LAS", "nick": "Curli" },
-    { "riotId": "CreyenteDeDios#9336", "nick": "Mati" },
-    { "riotId": "Chamenca#JGlas", "nick": "Mencha" }
+    {"riotId": "despilfarrador#2977", "nick": "Tino"},
+    {"riotId": "ramitagram01#LAS", "nick": "Rama"},
+    {"riotId": "Curlinting#LAS", "nick": "Curli"},
+    {"riotId": "CreyenteDeDios#9336", "nick": "Mati"},
+    {"riotId": "Chamenca#JGlas", "nick": "Mencha"}
   ],
   "scoring": {
     "win": 10,
-    "loss": -6,
-    "bonusPerMetric": 1,
-    "tieCountsHalf": true,
+    "loss": -10,
+    "metricWin": 0.5,
+    "metricLose": -0.5,
+    "metricTie": 0,
     "streakFrom": 3,
     "streakBonus": 2,
     "queueMultiplier": { "420": 1, "440": 0.75 },
     "divisionPoints": { "420": 5, "440": 3 },
     "minGames": 20,
-    "maxGamesPerDay": null
-  }
+    "maxGamesPerDay": 6
+  },
+  "subtitle": "Solo/Duo y Flex · LAS"
 }

@@ -3,19 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Solo Q Challenge</title>
+<title>Solomarzo Challenge</title>
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     color-scheme: dark;
-    --bg: #101113;
-    --surface-1: #191919;
-    --surface-2: #222324;
-    --border: #2e2f31;
-    --text-primary: #efefef;
-    --text-secondary: #9c9c9c;
-    --accent: #c8a24a;
-    --good: #0aac23;
-    --bad: #eb6263;
+    --bg: #010a13;
+    --panel: #0a1428;
+    --panel-2: #0f1b33;
+    --line: #2a2412;
+    --gold: #c8aa6e;
+    --gold-2: #f0e6d2;
+    --gold-dark: #785a28;
+    --teal: #0ac8b9;
+    --text-primary: #f0e6d2;
+    --text-secondary: #a09b8c;
+    --good: #2fbf71;
+    --bad: #e4555a;
     --series-0: #338ced;
     --series-1: #e76624;
     --series-2: #00a888;
@@ -24,190 +32,274 @@
     --series-5: #0aac23;
     --series-6: #9887ef;
     --series-7: #eb6263;
+    --display: "Cinzel", Georgia, serif;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text-primary); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 18px 60px; }
-  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
-  h1 { margin: 0; font-size: 30px; letter-spacing: .5px; }
-  h1 span { color: var(--accent); }
-  h2 { font-size: 18px; margin: 34px 0 12px; }
+  html { background: var(--bg); }
+  body { margin: 0; color: var(--text-primary); font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(1200px 600px at 50% -200px, rgba(10, 200, 185, .08), transparent 70%), var(--bg); min-height: 100vh; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 18px 70px; }
+
+  /* Banner */
+  .hero { position: relative; height: 340px; overflow: hidden; border-bottom: 1px solid var(--gold-dark); }
+  .hero .bg { position: absolute; inset: 0; background:
+      linear-gradient(135deg, rgba(200,170,110,.10) 25%, transparent 25%) -20px 0/40px 40px,
+      linear-gradient(225deg, rgba(200,170,110,.06) 25%, transparent 25%) -20px 0/40px 40px,
+      radial-gradient(900px 400px at 70% 30%, #12315a, transparent 70%),
+      radial-gradient(700px 300px at 20% 80%, #0b3b3d, transparent 70%), #061224; }
+  .hero img.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+  .hero .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(1,10,19,.15) 0%, rgba(1,10,19,.35) 45%, rgba(1,10,19,.96) 100%); }
+  .hero .content { position: absolute; left: 0; right: 0; bottom: 26px; }
+  .hero .content .wrap { padding-bottom: 0; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 6vw, 56px); line-height: 1; margin: 0; letter-spacing: 1.5px; text-transform: uppercase;
+    background: linear-gradient(180deg, #f7efd9 0%, #c8aa6e 55%, #8a6a32 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 10px rgba(0,0,0,.6)); }
+  .sub { margin-top: 10px; color: var(--gold-2); font-size: 14px; letter-spacing: .3px; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+  .status { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: 1px solid var(--gold); background: rgba(1,10,19,.75); font-family: var(--display); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-size: 13px; color: var(--gold-2); }
+  .status i { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 10px var(--teal); }
+
+  /* Paneles */
+  h2 { font-family: var(--display); font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 1.5px; font-size: 18px; margin: 40px 0 14px; display: flex; align-items: center; gap: 12px; }
+  h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--gold-dark), transparent); }
+  .panel { position: relative; background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid #3c3220; padding: 16px; }
+  .panel::before, .panel::after { content: ""; position: absolute; width: 12px; height: 12px; border: 2px solid var(--gold); pointer-events: none; }
+  .panel::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; }
+  .panel::after { bottom: -2px; right: -2px; border-left: 0; border-top: 0; }
   .muted { color: var(--text-secondary); }
   .small { font-size: 13px; }
-  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12.5px; }
-  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-  .stat .k { font-size: 12.5px; color: var(--text-secondary); }
-  .stat .v { font-size: 22px; font-weight: 650; margin-top: 2px; }
-  .stat .s { font-size: 13px; color: var(--text-secondary); }
+  .updated { margin-top: 14px; text-align: right; font-size: 12.5px; color: var(--text-secondary); }
+
+  /* Podio */
+  .podium { display: grid; grid-template-columns: 1fr 1.12fr 1fr; gap: 14px; align-items: end; margin-top: 8px; }
+  .pod { text-align: center; padding: 20px 14px 16px; }
+  .pod.p1 { padding-top: 28px; border-color: var(--gold); box-shadow: 0 0 30px rgba(200,170,110,.15); }
+  .pod .place { font-family: var(--display); font-weight: 800; font-size: 13px; letter-spacing: 2px; color: var(--gold); }
+  .avatar { width: 74px; height: 74px; border-radius: 50%; border: 3px solid var(--gold); margin: 10px auto 8px; background: #0b1f3a center/cover; box-shadow: 0 0 0 3px #0a1428, 0 0 0 4px var(--gold-dark); position: relative; }
+  .p1 .avatar { width: 92px; height: 92px; }
+  .avatar .lvl { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); background: #010a13; border: 1px solid var(--gold-dark); font-size: 10.5px; padding: 0 6px; color: var(--gold-2); white-space: nowrap; }
+  .pod .name { font-family: var(--display); font-weight: 700; font-size: 20px; margin-top: 10px; }
+  .pod .pts { font-family: var(--display); font-weight: 800; font-size: 34px; color: var(--gold-2); line-height: 1.1; margin-top: 4px; }
+  .p1 .pts { font-size: 42px; }
+  .pod .meta { color: var(--text-secondary); font-size: 13px; margin-top: 2px; }
+
+  /* Tabla */
+  .scroll { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; }
-  th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
-  th { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .4px; }
+  th, td { padding: 11px 8px; text-align: left; border-bottom: 1px solid #1c2740; white-space: nowrap; }
+  th { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .6px; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   tr:last-child td { border-bottom: 0; }
-  .scroll { overflow-x: auto; }
-  .pos { font-weight: 700; width: 34px; }
-  .pos-1 { color: var(--accent); }
-  .who { display: flex; align-items: center; gap: 9px; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-  .total { font-size: 17px; font-weight: 700; }
+  .pos { font-family: var(--display); font-weight: 800; width: 34px; font-size: 18px; color: var(--text-secondary); }
+  .pos-1 { color: var(--gold); }
+  .who { display: flex; align-items: center; gap: 10px; }
+  .mini { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--dot, var(--gold-dark)); background: #0b1f3a center/cover; flex: none; }
+  .total { font-family: var(--display); font-weight: 800; font-size: 19px; color: var(--gold-2); }
   .up { color: var(--good); } .down { color: var(--bad); }
-  .tag { font-size: 11.5px; color: var(--text-secondary); border: 1px dashed var(--border); border-radius: 6px; padding: 1px 6px; margin-left: 6px; }
+  .tag { display: inline-block; font-size: 11px; color: var(--text-secondary); border: 1px dashed #3c3220; padding: 0 6px; margin-left: 6px; }
   .err { color: var(--bad); font-size: 12.5px; }
-  .chart-box { position: relative; }
-  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 8px; font-size: 13px; }
+  .tier { display: inline-flex; align-items: center; gap: 6px; }
+  .tier b { width: 9px; height: 9px; transform: rotate(45deg); display: inline-block; }
+
+  /* Grafico */
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 8px; font-size: 13px; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
-  svg text { fill: var(--text-secondary); font-size: 11.5px; }
-  .tooltip { position: absolute; pointer-events: none; background: #0b0b0c; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px; min-width: 150px; display: none; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
+  .chart-box { position: relative; }
+  svg text { fill: var(--text-secondary); font-size: 11.5px; font-family: Inter, system-ui, sans-serif; }
+  .tooltip { position: absolute; pointer-events: none; background: #010a13; border: 1px solid var(--gold-dark); padding: 8px 10px; font-size: 13px; min-width: 160px; display: none; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
   .tooltip .row { display: flex; justify-content: space-between; gap: 14px; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .tabs button { background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 14px; display: inline-flex; align-items: center; gap: 7px; }
-  .tabs button.on { border-color: var(--accent); }
-  .match { display: grid; grid-template-columns: 6px 40px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  /* Premios */
+  .awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .award .k { font-size: 11.5px; text-transform: uppercase; letter-spacing: .8px; color: var(--gold); font-weight: 600; }
+  .award .v { font-family: var(--display); font-weight: 700; font-size: 21px; margin-top: 4px; }
+  .award .s { font-size: 13px; color: var(--text-secondary); }
+
+  /* Historial */
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tabs button { background: #0b1830; color: var(--text-primary); border: 1px solid #3c3220; padding: 7px 14px; cursor: pointer; font: inherit; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
+  .tabs button.on { border-color: var(--gold); color: var(--gold-2); box-shadow: inset 0 0 12px rgba(200,170,110,.15); }
+  .match { display: grid; grid-template-columns: 5px 44px 1fr auto; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid #1c2740; }
   .match:last-child { border-bottom: 0; }
-  .bar { width: 6px; height: 40px; border-radius: 3px; }
-  .bar.w { background: var(--good); } .bar.l { background: var(--bad); }
-  .champ { width: 40px; height: 40px; border-radius: 8px; background: var(--surface-2); object-fit: cover; }
-  .pts { text-align: right; font-variant-numeric: tabular-nums; }
-  .pts b { font-size: 16px; }
-  .awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
-  .rules li { margin: 5px 0; }
-  .rules code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
-  footer { margin-top: 40px; font-size: 12px; color: var(--text-secondary); }
-  @media (max-width: 640px) {
+  .bar { width: 5px; height: 44px; }
+  .bar.w { background: var(--teal); } .bar.l { background: var(--bad); }
+  .champ { width: 44px; height: 44px; border: 1px solid var(--gold-dark); background: #0b1830; object-fit: cover; display: block; }
+  .pts-col { text-align: right; font-variant-numeric: tabular-nums; }
+  .pts-col b { font-size: 17px; }
+  .pill { display: inline-block; padding: 0 7px; border: 1px solid #3c3220; font-size: 12px; color: var(--text-secondary); }
+  .off { opacity: .45; }
+
+  /* Reglas */
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .rule .n { font-family: var(--display); font-weight: 800; color: var(--gold); font-size: 13px; letter-spacing: 1px; }
+  .rule h3 { margin: 4px 0 6px; font-size: 16px; }
+  .rule p { margin: 0; color: var(--text-secondary); font-size: 14px; }
+  .rule .big { font-family: var(--display); font-weight: 800; font-size: 22px; color: var(--gold-2); }
+  .example { margin-top: 12px; }
+  .example code { background: #0b1830; border: 1px solid #3c3220; padding: 1px 6px; color: var(--gold-2); }
+  footer { margin-top: 44px; font-size: 11.5px; color: #6b6659; }
+  .empty { padding: 26px; text-align: center; color: var(--text-secondary); }
+
+  @media (max-width: 720px) {
+    .hero { height: 250px; }
+    .podium { gap: 8px; }
+    .pod { padding: 14px 4px 12px; }
+    .pod.p1 { padding-top: 18px; }
+    .pod .place { font-size: 11px; letter-spacing: 1px; }
+    .avatar, .p1 .avatar { width: 50px; height: 50px; border-width: 2px; }
+    .p1 .avatar { width: 60px; height: 60px; }
+    .avatar .lvl { display: none; }
+    .pod .name { font-size: 15px; margin-top: 4px; }
+    .pod .pts { font-size: 24px; }
+    .p1 .pts { font-size: 28px; }
+    .pod .meta { font-size: 11px; }
+    .pod .meta + .meta { display: none; }
+    .mini { display: none; }
     .opt { display: none; }
-    th, td { padding: 8px 5px; }
-    .tag { display: table; margin: 2px 0 0; }
+    th, td { padding: 9px 5px; }
     td.player { white-space: normal; }
-    .match { grid-template-columns: 6px 40px 1fr; }
-    .match .pts { grid-column: 3; text-align: left; }
+    .tag { display: table; margin: 2px 0 0; }
+    .match { grid-template-columns: 5px 44px 1fr; }
+    .match .pts-col { grid-column: 3; text-align: left; }
     .match .bar { grid-row: span 2; height: 100%; }
     .match .champ { grid-row: span 2; }
   }
-  .empty { padding: 26px; text-align: center; color: var(--text-secondary); }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
+<section class="hero">
+  <div class="bg"></div>
+  <img class="photo" src="img/banner.jpg" alt="" onerror="this.remove()">
+  <div class="shade"></div>
+  <div class="content"><div class="wrap">
     <div>
-      <h1 id="title">Solo Q <span>Challenge</span></h1>
-      <div class="muted small" id="range"></div>
+      <h1 id="title">Solomarzo Challenge</h1>
+      <div class="sub" id="range"></div>
     </div>
-    <div class="small muted" id="updated"></div>
-  </header>
+    <div class="status" id="status"><i></i><span></span></div>
+  </div></div>
+</section>
 
-  <div class="stats" id="top"></div>
+<div class="wrap">
+  <div class="updated" id="updated"></div>
+
+  <h2>Podio</h2>
+  <div class="podium" id="podium"></div>
 
   <h2>Tabla de posiciones</h2>
-  <div class="card scroll"><table id="board"></table></div>
+  <div class="panel scroll"><table id="board"></table></div>
 
-  <h2>Evolución de puntos</h2>
-  <div class="card">
+  <h2>Evolución</h2>
+  <div class="panel">
     <div class="legend" id="legend"></div>
     <div class="chart-box" id="chartBox"><div class="tooltip" id="tip"></div></div>
-    <div class="muted small" style="margin-top:6px">Puntos acumulados por día, sin el bonus de rango (ese se suma en la tabla).</div>
+    <div class="muted small" style="margin-top:6px">Puntos acumulados por día (sin el bonus de rango, que se suma en la tabla).</div>
   </div>
 
   <h2>Premios</h2>
   <div class="awards" id="awards"></div>
 
-  <h2>Historial de partidas</h2>
-  <div class="card">
+  <h2>Historial</h2>
+  <div class="panel">
     <div class="tabs" id="tabs"></div>
     <div id="history"></div>
   </div>
 
   <h2>Reglas</h2>
-  <div class="card rules" id="rules"></div>
+  <div id="rules"></div>
 
-  <footer>Este proyecto no está respaldado por Riot Games y no refleja las opiniones de Riot Games ni de nadie involucrado oficialmente en la producción o gestión de las propiedades de Riot Games. Riot Games y todas las propiedades asociadas son marcas comerciales o marcas registradas de Riot Games, Inc.</footer>
+  <footer>Solomarzo Challenge no está respaldado por Riot Games y no refleja las opiniones de Riot Games ni de nadie involucrado oficialmente en la producción o gestión de las propiedades de Riot Games. Riot Games y todas las propiedades asociadas son marcas comerciales o marcas registradas de Riot Games, Inc.</footer>
 </div>
 
 <script>
 const TIER = { IRON: 'Hierro', BRONZE: 'Bronce', SILVER: 'Plata', GOLD: 'Oro', PLATINUM: 'Platino', EMERALD: 'Esmeralda', DIAMOND: 'Diamante', MASTER: 'Maestro', GRANDMASTER: 'Gran Maestro', CHALLENGER: 'Retador' };
+const TIER_COLOR = { IRON: '#7a6a60', BRONZE: '#a0684a', SILVER: '#9aaab6', GOLD: '#c8aa6e', PLATINUM: '#4fb3a9', EMERALD: '#2fa06b', DIAMOND: '#6f83e0', MASTER: '#a05bd0', GRANDMASTER: '#d04848', CHALLENGER: '#f4c874' };
 const POS = { TOP: 'Top', JUNGLE: 'Jungla', MIDDLE: 'Mid', BOTTOM: 'ADC', UTILITY: 'Support' };
 const QUEUE = { 420: 'Solo/Duo', 440: 'Flex' };
+const TZ = 'America/Argentina/Buenos_Aires';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const color = (p) => `var(--series-${p.slot % 8})`;
 const fmt = (n, d = 1) => Number(n).toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
-const fmtPts = (n) => (n > 0 ? '+' : '') + fmt(n, Number.isInteger(n) ? 0 : 2);
-const rankTxt = (r) => r ? `${TIER[r.tier] || r.tier}${['MASTER','GRANDMASTER','CHALLENGER'].includes(r.tier) ? '' : ' ' + r.rank} · ${r.lp} LP` : 'Sin rango';
-const fmtDate = (ts) => new Date(ts).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const num = (n) => fmt(n, Number.isInteger(n) ? 0 : 2);
+const fmtPts = (n) => (n > 0 ? '+' : '') + num(n);
+const fmtDate = (ts) => new Date(ts).toLocaleString('es-AR', { timeZone: TZ, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const dayLabel = (d) => d.slice(8, 10) + '/' + d.slice(5, 7);
-let ddVersion = null;
+const tierTxt = (r) => r ? `${TIER[r.tier] || r.tier}${['MASTER', 'GRANDMASTER', 'CHALLENGER'].includes(r.tier) ? '' : ' ' + r.rank}` : 'Sin rango';
+const tierHtml = (r) => r ? `<span class="tier"><b style="background:${TIER_COLOR[r.tier] || '#888'}"></b>${tierTxt(r)} · ${r.lp} LP</span>` : '<span class="muted">Sin rango</span>';
+let dd = null;
+const iconUrl = (p) => dd && p.icon != null ? `https://ddragon.leagueoflegends.com/cdn/${dd}/img/profileicon/${p.icon}.png` : '';
 
 async function main() {
   let data;
-  try {
-    const res = await fetch('data/data.json?t=' + Date.now());
-    data = await res.json();
-  } catch (e) {
-    document.getElementById('board').innerHTML = '<tr><td class="empty">Todavía no hay datos. La primera actualización corre sola en unos minutos.</td></tr>';
-    return;
-  }
-  try {
-    const v = await (await fetch('https://ddragon.leagueoflegends.com/api/versions.json')).json();
-    ddVersion = v[0];
-  } catch (e) { /* sin iconos */ }
+  try { data = await (await fetch('data/data.json?t=' + Date.now())).json(); }
+  catch (e) { document.getElementById('board').innerHTML = '<tr><td class="empty">Todavía no hay datos.</td></tr>'; return; }
+  try { dd = (await (await fetch('https://ddragon.leagueoflegends.com/api/versions.json')).json())[0]; } catch (e) {}
 
   document.title = data.title;
-  const [a, b] = data.title.split(/ (?=[^ ]+$)/);
-  document.getElementById('title').innerHTML = b ? `${esc(a)} <span>${esc(b)}</span>` : esc(data.title);
+  document.getElementById('title').textContent = data.title;
   const start = Date.parse(data.start), end = Date.parse(data.end), now = Date.now();
-  const opt = { timeZone: 'America/Argentina/Buenos_Aires', day: 'numeric', month: 'long' };
-  let estado;
-  if (now < start) estado = `arranca en ${Math.ceil((start - now) / 86400000)} días`;
-  else if (now <= end) estado = `faltan ${Math.ceil((end - now) / 86400000)} días`;
-  else estado = 'terminado';
-  document.getElementById('range').textContent = `Del ${new Date(start).toLocaleDateString('es-AR', opt)} al ${new Date(end).toLocaleDateString('es-AR', opt)} · ${estado}`;
-  document.getElementById('updated').textContent = 'Actualizado: ' + fmtDate(data.updatedAt);
+  const o = { timeZone: TZ, day: 'numeric', month: 'long' };
+  document.getElementById('range').textContent = `${data.subtitle ? data.subtitle + ' · ' : ''}del ${new Date(start).toLocaleDateString('es-AR', o)} al ${new Date(end).toLocaleDateString('es-AR', o)}`;
+  let st;
+  if (now < start) { const d = Math.ceil((start - now) / 86400000); st = d <= 1 ? 'Arranca mañana' : `Arranca en ${d} días`; }
+  else if (now <= end) { const d = Math.ceil((end - now) / 86400000); st = d <= 1 ? 'Último día' : `Faltan ${d} días`; }
+  else st = 'Finalizado';
+  document.querySelector('#status span').textContent = st;
+  document.getElementById('updated').textContent = 'Actualizado ' + fmtDate(data.updatedAt) + ' · se actualiza cada 30 minutos';
 
-  renderTop(data);
-  renderBoard(data);
-  renderChart(data);
-  renderAwards(data);
-  renderTabs(data);
-  renderRules(data);
+  renderPodium(data); renderBoard(data); renderChart(data); renderAwards(data); renderTabs(data); renderRules(data);
 }
 
-function renderTop(data) {
-  const ps = data.players;
-  const games = ps.reduce((s, p) => s + p.games, 0);
-  const leader = ps[0];
-  const end = Date.parse(data.end);
-  const items = [
-    ['Puntero', leader && leader.games ? esc(leader.nick) : '-', leader && leader.games ? fmtPts(leader.total) + ' pts' : 'sin partidas todavía'],
-    ['Partidas jugadas', games, `${ps.reduce((s, p) => s + p.soloGames, 0)} solo · ${ps.reduce((s, p) => s + p.flexGames, 0)} flex`],
-    ['Mínimo para clasificar', data.scoring.minGames + ' partidas', `${ps.filter((p) => p.eligible).length} de ${ps.length} clasificados`],
-    ['Cierre', new Date(end).toLocaleDateString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', day: 'numeric', month: 'short' }), 'cuentan partidas empezadas hasta las 23:59'],
-  ];
-  document.getElementById('top').innerHTML = items.map(([k, v, s]) => `<div class="card stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+function avatar(p, cls = 'avatar', lvl = true) {
+  const u = iconUrl(p);
+  return `<div class="${cls}" style="--dot:${color(p)};${u ? `background-image:url('${u}')` : ''}">${lvl && p.level ? `<span class="lvl">Nv ${p.level}</span>` : ''}</div>`;
+}
+
+function renderPodium(data) {
+  const ps = data.players.slice(0, 3);
+  const order = [1, 0, 2].filter((i) => ps[i]);
+  const names = ['1° puesto', '2° puesto', '3° puesto'];
+  document.getElementById('podium').innerHTML = order.map((i) => {
+    const p = ps[i];
+    return `<div class="panel pod p${i + 1}">
+      <div class="place">${names[i]}</div>
+      ${avatar(p)}
+      <div class="name">${esc(p.nick)}</div>
+      <div class="pts">${num(p.total)}</div>
+      <div class="meta">${p.games} partidas · ${p.wins}V ${p.losses}D</div>
+      <div class="meta">${tierHtml(p.rank.solo.current)}</div>
+    </div>`;
+  }).join('');
 }
 
 function renderBoard(data) {
-  const head = `<tr><th>#</th><th>Jugador</th><th class="num">Puntos</th><th class="num">Partidas</th><th class="num opt">W-L</th><th class="num">WR</th><th class="num opt">KDA</th><th class="num opt">Bonus prom.</th><th class="num opt">Rango</th><th class="opt">Solo/Duo actual</th></tr>`;
+  const head = `<tr><th>#</th><th>Jugador</th><th class="num">Puntos</th><th class="num">Partidas</th><th class="num opt">V-D</th><th class="num">WR</th><th class="num opt">Pts/partida</th><th class="num opt">KDA</th><th class="num opt">Rango</th><th class="opt">Solo/Duo</th></tr>`;
   const rows = data.players.map((p, i) => {
-    const solo = p.rank.solo;
     const rp = p.rank.solo.points + p.rank.flex.points;
     const dv = p.rank.solo.divisions;
-    const arrow = dv > 0 ? `<span class="up">▲${dv}</span>` : dv < 0 ? `<span class="down">▼${-dv}</span>` : '';
+    const arrow = dv > 0 ? ` <span class="up">▲${dv}</span>` : dv < 0 ? ` <span class="down">▼${-dv}</span>` : '';
     const notYet = !p.eligible ? `<span class="tag">faltan ${data.scoring.minGames - p.games} para clasificar</span>` : '';
     return `<tr>
       <td class="pos pos-${i + 1}">${i + 1}</td>
-      <td class="player"><div class="who"><span class="dot" style="background:${color(p)}"></span><div><b>${esc(p.nick)}</b> ${notYet}<div class="muted small">${esc(p.riotId)}</div>${p.error ? `<div class="err">${esc(p.error)}</div>` : ''}</div></div></td>
-      <td class="num total">${fmt(p.total, Number.isInteger(p.total) ? 0 : 2)}</td>
+      <td class="player"><div class="who">${avatar(p, 'mini', false)}<div><b>${esc(p.nick)}</b>${notYet}<div class="muted small">${esc(p.riotId)}</div>${p.error ? `<div class="err">${esc(p.error)}</div>` : ''}</div></div></td>
+      <td class="num total">${num(p.total)}</td>
       <td class="num">${p.games}<div class="muted small">${p.soloGames} S · ${p.flexGames} F</div></td>
       <td class="num opt">${p.wins}-${p.losses}</td>
       <td class="num">${p.games ? Math.round(p.winrate * 100) + '%' : '-'}</td>
+      <td class="num opt">${p.games ? fmtPts(p.perGame) : '-'}</td>
       <td class="num opt">${p.games ? fmt(p.kda, 2) : '-'}<div class="muted small">${p.games ? `${fmt(p.avgK)}/${fmt(p.avgD)}/${fmt(p.avgA)}` : ''}</div></td>
-      <td class="num opt">${p.games ? fmt(p.avgBonus, 2) : '-'}</td>
       <td class="num opt">${rp ? fmtPts(rp) : '0'}</td>
-      <td class="opt">${rankTxt(solo.current)} ${arrow}</td>
+      <td class="opt">${tierHtml(p.rank.solo.current)}${arrow}</td>
     </tr>`;
   });
   document.getElementById('board').innerHTML = head + rows.join('');
+}
+
+function niceStep(raw) {
+  const p = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+  const n = raw / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
 }
 
 function renderChart(data) {
@@ -217,7 +309,7 @@ function renderChart(data) {
   document.getElementById('legend').innerHTML = ps.map((p) => `<span><i style="background:${color(p)}"></i>${esc(p.nick)}</span>`).join('');
   const days = data.days;
   if (!days.length) { box.insertAdjacentHTML('afterbegin', '<div class="empty">El gráfico aparece cuando arranque el challenge.</div>'); return; }
-  const W = Math.max(box.clientWidth, 320), H = 300, m = { l: 44, r: 90, t: 12, b: 28 };
+  const W = Math.max(box.clientWidth, 300), H = 300, m = { l: 44, r: 86, t: 12, b: 28 };
   const all = ps.flatMap((p) => p.daily).concat([0]);
   let lo = Math.min(...all), hi = Math.max(...all);
   if (hi - lo < 10) { hi += 5; lo -= 5; }
@@ -227,68 +319,56 @@ function renderChart(data) {
   const y = (v) => m.t + ((hi - v) * (H - m.t - m.b)) / (hi - lo);
   let svg = `<svg width="${W}" height="${H}" role="img" aria-label="Puntos acumulados por día">`;
   for (let v = lo; v <= hi + 1e-9; v += step) {
-    svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#555' : '#2a2a2a'}" stroke-width="1"/>`;
+    svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${Math.abs(v) < 1e-9 ? '#5a4a2a' : '#16223a'}" stroke-width="1"/>`;
     svg += `<text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
   }
   const every = Math.ceil(days.length / Math.max(1, Math.floor((W - m.l - m.r) / 52)));
   days.forEach((d, i) => { if (i % every === 0 || i === days.length - 1) svg += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${dayLabel(d)}</text>`; });
-  // Etiquetas al final de cada linea, separadas para que no se pisen.
+  for (const p of ps) svg += `<polyline points="${p.daily.map((v, i) => `${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="${color(p)}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
   const ends = ps.map((p) => ({ p, y: y(p.daily[p.daily.length - 1]) })).sort((a, b) => a.y - b.y);
   for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
-  for (const p of ps) {
-    const pts = p.daily.map((v, i) => `${x(i)},${y(v)}`).join(' ');
-    svg += `<polyline points="${pts}" fill="none" stroke="${color(p)}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-  }
   for (const e of ends) {
     const lx = x(days.length - 1);
-    svg += `<circle cx="${lx}" cy="${y(e.p.daily[e.p.daily.length - 1])}" r="4" fill="${color(e.p)}" stroke="var(--surface-1)" stroke-width="2"/>`;
+    svg += `<circle cx="${lx}" cy="${y(e.p.daily[e.p.daily.length - 1])}" r="4" fill="${color(e.p)}" stroke="#0a1428" stroke-width="2"/>`;
     svg += `<text x="${lx + 9}" y="${e.y + 4}" style="fill:var(--text-primary)">${esc(e.p.nick)}</text>`;
   }
-  svg += `<line id="xh" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="#666" stroke-width="1" visibility="hidden"/>`;
+  svg += `<line id="xh" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="#785a28" stroke-width="1" visibility="hidden"/>`;
   svg += `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" id="hit"/></svg>`;
   box.insertAdjacentHTML('afterbegin', svg);
   const hit = box.querySelector('#hit'), xh = box.querySelector('#xh');
-  hit.addEventListener('mousemove', (ev) => {
+  const move = (clientX) => {
     const r = box.getBoundingClientRect();
-    const mx = ev.clientX - r.left;
-    let i = days.length === 1 ? 0 : Math.round(((mx - m.l) * (days.length - 1)) / (W - m.l - m.r));
+    let i = days.length === 1 ? 0 : Math.round(((clientX - r.left - m.l) * (days.length - 1)) / (W - m.l - m.r));
     i = Math.max(0, Math.min(days.length - 1, i));
     xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.setAttribute('visibility', 'visible');
-    const rows = ps.slice().sort((a, b) => b.daily[i] - a.daily[i]).map((p) => `<div class="row"><span><span class="dot" style="display:inline-block;background:${color(p)}"></span> ${esc(p.nick)}</span><b>${fmt(p.daily[i], Number.isInteger(p.daily[i]) ? 0 : 2)}</b></div>`).join('');
-    tip.innerHTML = `<div class="muted small" style="margin-bottom:4px">${dayLabel(days[i])}</div>${rows}`;
+    tip.innerHTML = `<div class="muted small" style="margin-bottom:4px">${dayLabel(days[i])}</div>` + ps.slice().sort((a, b) => b.daily[i] - a.daily[i])
+      .map((p) => `<div class="row"><span><span class="dot" style="background:${color(p)}"></span> ${esc(p.nick)}</span><b>${num(p.daily[i])}</b></div>`).join('');
     tip.style.display = 'block';
-    const left = x(i) + 14 + 170 > W ? x(i) - 14 - tip.offsetWidth : x(i) + 14;
-    tip.style.left = left + 'px'; tip.style.top = '10px';
-  });
+    tip.style.left = (x(i) + 14 + tip.offsetWidth > W ? x(i) - 14 - tip.offsetWidth : x(i) + 14) + 'px';
+    tip.style.top = '10px';
+  };
+  hit.addEventListener('mousemove', (ev) => move(ev.clientX));
+  hit.addEventListener('touchstart', (ev) => move(ev.touches[0].clientX), { passive: true });
   hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; xh.setAttribute('visibility', 'hidden'); });
-}
-
-function niceStep(raw) {
-  const p = Math.pow(10, Math.floor(Math.log10(raw || 1)));
-  const n = raw / p;
-  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
 }
 
 function renderAwards(data) {
   const ps = data.players.filter((p) => p.games > 0);
   const box = document.getElementById('awards');
-  if (!ps.length) { box.innerHTML = '<div class="card muted small">Los premios aparecen con las primeras partidas.</div>'; return; }
-  const best = (f, cmp = (a, b) => b - a) => ps.slice().sort((a, b) => cmp(f(a), f(b)))[0];
-  const allMatches = ps.flatMap((p) => p.matches.map((m) => ({ ...m, nick: p.nick })));
-  const topGame = allMatches.slice().sort((a, b) => b.points - a.points)[0];
-  const withMin = ps.filter((p) => p.games >= 5);
+  if (!ps.length) { box.innerHTML = '<div class="panel muted small">Los premios aparecen con las primeras partidas.</div>'; return; }
+  const best = (f) => ps.slice().sort((a, b) => f(b) - f(a))[0];
+  const all = ps.flatMap((p) => p.matches.filter((m) => m.counted).map((m) => ({ ...m, nick: p.nick })));
+  const topGame = all.slice().sort((a, b) => b.points - a.points)[0];
   const list = [
     ['Mejor KDA', best((p) => p.kda), (p) => fmt(p.kda, 2)],
-    ['Más bonus de rendimiento', best((p) => p.avgBonus), (p) => fmt(p.avgBonus, 2) + ' por partida'],
+    ['Mejor rendimiento', best((p) => p.avgBonus), (p) => fmtPts(Math.round(p.avgBonus * 100) / 100) + ' por partida vs su rival'],
     ['Racha más larga', best((p) => p.maxStreak), (p) => p.maxStreak + ' victorias seguidas'],
     ['El que más juega', best((p) => p.games), (p) => p.games + ' partidas'],
   ];
-  if (withMin.length) {
-    const worst = withMin.slice().sort((a, b) => a.winrate - b.winrate)[0];
-    list.push(['Peor winrate (mín. 5)', worst, (p) => Math.round(p.winrate * 100) + '%']);
-  }
-  let html = list.map(([t, p, f]) => `<div class="card stat"><div class="k">${t}</div><div class="v">${esc(p.nick)}</div><div class="s">${f(p)}</div></div>`).join('');
-  if (topGame) html += `<div class="card stat"><div class="k">Mejor partida</div><div class="v">${esc(topGame.nick)}</div><div class="s">${esc(topGame.champion)} ${topGame.k}/${topGame.d}/${topGame.a} · ${fmtPts(topGame.points)} pts</div></div>`;
+  const withMin = ps.filter((p) => p.games >= 5);
+  if (withMin.length) { const w = withMin.slice().sort((a, b) => a.winrate - b.winrate)[0]; list.push(['Peor winrate (mín. 5)', w, (p) => Math.round(p.winrate * 100) + '%']); }
+  let html = list.map(([t, p, f]) => `<div class="panel award"><div class="k">${t}</div><div class="v">${esc(p.nick)}</div><div class="s">${f(p)}</div></div>`).join('');
+  if (topGame) html += `<div class="panel award"><div class="k">Mejor partida</div><div class="v">${esc(topGame.nick)}</div><div class="s">${esc(topGame.champion)} ${topGame.k}/${topGame.d}/${topGame.a} · ${fmtPts(topGame.points)} pts</div></div>`;
   box.innerHTML = html;
 }
 
@@ -296,51 +376,53 @@ function renderTabs(data) {
   const tabs = document.getElementById('tabs');
   const ps = data.players.slice().sort((a, b) => a.slot - b.slot);
   tabs.innerHTML = ps.map((p, i) => `<button data-i="${i}"><span class="dot" style="background:${color(p)}"></span>${esc(p.nick)}</button>`).join('');
-  const show = (i) => {
-    tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('on', Number(b.dataset.i) === i));
-    renderHistory(ps[i], data);
-  };
+  const show = (i) => { tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('on', Number(b.dataset.i) === i)); renderHistory(ps[i]); };
   tabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(Number(b.dataset.i)); });
   show(0);
 }
 
-function renderHistory(p, data) {
+function renderHistory(p) {
   const box = document.getElementById('history');
   if (!p.matches.length) { box.innerHTML = '<div class="empty">Sin partidas en el período todavía.</div>'; return; }
   const names = { kda: 'KDA', kp: 'part. en kills', vision: 'visión', impact: 'impacto' };
-  box.innerHTML = p.matches.slice(0, 60).map((m) => {
-    const img = ddVersion ? `https://ddragon.leagueoflegends.com/cdn/${ddVersion}/img/champion/${encodeURIComponent(m.champion === 'FiddleSticks' ? 'Fiddlesticks' : m.champion)}.png` : '';
-    const won = Object.entries(m.bonusDetail).filter(([, v]) => v > 0).map(([k, v]) => names[k] + (v < 1 ? ' (empate)' : '')).join(', ');
-    const parts = [`${m.win ? 'Victoria' : 'Derrota'} ${fmtPts(m.base)}`, `rendimiento +${fmt(m.bonus, m.bonus % 1 ? 1 : 0)}`];
+  box.innerHTML = p.matches.slice(0, 80).map((m) => {
+    const champ = m.champion === 'FiddleSticks' ? 'Fiddlesticks' : m.champion;
+    const img = dd ? `https://ddragon.leagueoflegends.com/cdn/${dd}/img/champion/${encodeURIComponent(champ)}.png` : '';
+    const won = Object.entries(m.bonusDetail).filter(([, v]) => v > 0).map(([k]) => names[k]);
+    const parts = [`${m.win ? 'Victoria' : 'Derrota'} ${fmtPts(m.base)}`, `rendimiento ${fmtPts(m.bonus)}`];
     if (m.streakPts) parts.push(`racha +${m.streakPts}`);
-    if (m.mult !== 1) parts.push(`x${String(m.mult).replace('.', ',')} flex`);
-    if (!m.counted) parts.push('no cuenta (tope diario)');
-    const mins = Math.floor(m.duration / 60);
-    return `<div class="match">
+    if (m.mult !== 1) parts.push(`x${String(m.mult).replace('.', ',')} Flex`);
+    return `<div class="match ${m.counted ? '' : 'off'}">
       <div class="bar ${m.win ? 'w' : 'l'}"></div>
       ${img ? `<img class="champ" src="${img}" alt="${esc(m.champion)}" loading="lazy" onerror="this.style.visibility='hidden'">` : '<div class="champ"></div>'}
       <div>
         <div><b>${esc(m.champion)}</b> <span class="muted">${POS[m.position] || ''}</span> · ${m.k}/${m.d}/${m.a} · ${m.cs} CS <span class="pill">${QUEUE[m.queue]}</span></div>
-        <div class="muted small">${fmtDate(m.start)} · ${mins} min${m.oppChampion ? ' · vs ' + esc(m.oppChampion) : ''}${won ? ' · le ganó en ' + won : ''}</div>
+        <div class="muted small">${fmtDate(m.start)} · ${Math.floor(m.duration / 60)} min${m.oppChampion ? ' · vs ' + esc(m.oppChampion) : ''}${won.length ? ' · le ganó en ' + won.join(', ') : ' · no le ganó en nada'}</div>
       </div>
-      <div class="pts"><b class="${m.points >= 0 ? 'up' : 'down'}">${fmtPts(m.points)}</b><div class="muted small">${parts.join(' · ')}</div></div>
+      <div class="pts-col"><b class="${m.points >= 0 ? 'up' : 'down'}">${m.counted ? fmtPts(m.points) : '0'}</b><div class="muted small">${m.counted ? parts.join(' · ') : 'No suma: pasó el tope de partidas del día'}</div></div>
     </div>`;
   }).join('');
 }
 
 function renderRules(data) {
   const s = data.scoring;
-  const flex = s.queueMultiplier['440'];
-  document.getElementById('rules').innerHTML = `<ul>
-    <li>Cuentan las partidas de <b>Solo/Duo</b> y <b>Flex</b> empezadas dentro del período. Los remakes no cuentan.</li>
-    <li>Victoria <code>${fmtPts(s.win)}</code>, derrota <code>${fmtPts(s.loss)}</code>.</li>
-    <li>Bonus de rendimiento: te comparamos con tu <b>rival de línea</b> (el support contra el support, el jungla contra el jungla) en 4 cosas: KDA, participación en kills, puntaje de visión e impacto (daño a campeones + curación y escudos a aliados + un cuarto del daño mitigado). Por cada una en la que le ganás sumás <code>+${s.bonusPerMetric}</code>${s.tieCountsHalf ? ' (empate suma la mitad)' : ''}. Máximo <code>+${4 * s.bonusPerMetric}</code> por partida, aunque pierdas.</li>
-    <li>Racha: desde la victoria número ${s.streakFrom} seguida, cada victoria suma <code>+${s.streakBonus}</code> extra.</li>
-    <li>Las partidas de Flex valen <code>x${String(flex).replace('.', ',')}</code>.</li>
-    <li>Rango: por cada división neta que subís desde el inicio sumás <code>+${s.divisionPoints['420']}</code> en Solo/Duo y <code>+${s.divisionPoints['440']}</code> en Flex. Si bajás, se resta lo mismo.</li>
-    <li>Para ganar hay que jugar al menos <b>${s.minGames} partidas</b>.${s.maxGamesPerDay ? ` Solo cuentan las primeras ${s.maxGamesPerDay} partidas de cada día.` : ''}</li>
-    <li>Como cada uno juega contra gente de su propio MMR, los puntos no dependen del rango: un Plata y un Platino compiten parejo.</li>
-  </ul>`;
+  const flex = String(s.queueMultiplier['440']).replace('.', ',');
+  const mw = String(s.metricWin).replace('.', ','), ml = String(Math.abs(s.metricLose)).replace('.', ',');
+  const ex = s.win + 3 * s.metricWin + s.metricLose;
+  const cards = [
+    ['Cada partida', `<span class="big">${fmtPts(s.win)}</span> si ganás · <span class="big">${fmtPts(s.loss)}</span> si perdés`, 'Cuentan Solo/Duo y Flex. Los remakes y las partidas de menos de 5 minutos no cuentan.'],
+    ['Rendimiento', `<span class="big">+${mw}</span> / <span class="big">-${ml}</span> por cada una`, `Te comparamos con tu rival de línea (support contra support, jungla contra jungla) en 4 cosas: KDA, participación en kills, visión e impacto (daño, curación y escudos). Por cada una en la que le ganás sumás, por cada una que perdés restás. Va de -${String(Math.abs(s.metricLose) * 4).replace('.', ',')} a +${String(s.metricWin * 4).replace('.', ',')} por partida.`],
+    ['Racha', `<span class="big">+${s.streakBonus}</span> extra`, `Desde la ${s.streakFrom}° victoria seguida, cada victoria suma ${s.streakBonus} más.`],
+    ['Flex', `<span class="big">x${flex}</span>`, 'Las partidas de Flex valen un poco menos que las de Solo/Duo.'],
+    ['Subir de rango', `<span class="big">+${s.divisionPoints['420']}</span> por división`, `Por cada división que subís en Solo/Duo desde que arrancó el challenge (+${s.divisionPoints['440']} en Flex). Si bajás, se resta lo mismo.`],
+    ['Límites', `<span class="big">${s.maxGamesPerDay ? s.maxGamesPerDay + ' por día' : 'Sin tope'}</span>`, `${s.maxGamesPerDay ? `Solo suman las primeras ${s.maxGamesPerDay} partidas de cada día; las demás se ven en el historial pero no cuentan. ` : ''}Para ganar hay que jugar al menos ${s.minGames} partidas.`],
+  ];
+  document.getElementById('rules').innerHTML = `<div class="rules">${cards.map(([t, big, p], i) => `<div class="panel rule"><div class="n">${String(i + 1).padStart(2, '0')}</div><h3>${t}</h3><div style="margin-bottom:6px">${big}</div><p>${p}</p></div>`).join('')}</div>
+  <div class="panel example">
+    <b>Ejemplo:</b> ganás con Thresh y le ganás al support rival en KDA, participación y visión, pero te supera en impacto:
+    <code>${s.win} + ${mw} + ${mw} + ${mw} - ${ml} = ${fmtPts(ex)}</code>. Si era Flex: <code>${num(ex)} x ${flex} = ${fmtPts(Math.round(ex * s.queueMultiplier['440'] * 100) / 100)}</code>.
+    <div class="muted small" style="margin-top:8px">¿Jugar más da ventaja? Por sí solo no: si ganás la mitad de tus partidas y jugás parejo con tu rival, quedás cerca de 0. Sumás si ganás más de lo que perdés o si jugás mejor que tu rival de línea. Como Riot te empareja con gente de tu nivel, el rango de cada uno no importa: un Plata y un Platino compiten parejo.</div>
+  </div>`;
 }
 
 main();

@@ -33,13 +33,19 @@ Nota sobre `.github`: si al arrastrar no se sube esa carpeta, en GitHub hacé Ad
 
 Todo está en `config.json`. Los puntos se recalculan desde cero en cada corrida, así que cambiar una regla aplica a todas las partidas.
 
+- `title` / `subtitle`: nombre del torneo y texto de abajo del título.
 - `start` / `end`: inicio y fin (hora Argentina).
 - `win` / `loss`: puntos por victoria y derrota.
-- `bonusPerMetric`: puntos por cada métrica en la que superás a tu rival de línea (KDA, participación en kills, visión, impacto).
+- `metricWin` / `metricLose` / `metricTie`: puntos por cada métrica (KDA, participación en kills, visión, impacto) en la que le ganás, perdés o empatás a tu rival de línea.
 - `streakFrom` / `streakBonus`: bonus de racha.
 - `queueMultiplier`: `420` es Solo/Duo y `440` es Flex.
 - `divisionPoints`: puntos por división neta ganada o perdida.
 - `minGames`: partidas mínimas para poder ganar.
-- `maxGamesPerDay`: `null` sin tope, o un número para contar solo las primeras N partidas de cada día.
+- `maxGamesPerDay`: cuántas partidas por día suman (`null` = sin tope).
 
-El rango inicial se toma automáticamente en la última actualización antes del `start`, así que conviene dejar todo andando antes de que arranque.
+## Fotos
+
+- `img/icon.png`: la imagen de la pestaña (cuadrada).
+- `img/banner.jpg`: la foto de arriba de todo (horizontal, ideal 1600x500 o más). Si no existe, se ve un fondo dorado y azul.
+
+Para cambiarlas, subí un archivo con el mismo nombre dentro de la carpeta `img`.

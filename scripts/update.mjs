@@ -80,6 +80,10 @@ export async function run({ apiKey, fetchImpl, now = Date.now(), log = console.l
         st.puuid = acc.puuid;
       }
 
+      // Icono de perfil y nivel (solo para mostrar).
+      const summ = await get(`${platform}/lol/summoner/v4/summoners/by-puuid/${st.puuid}`);
+      if (summ) { st.icon = summ.profileIconId; st.level = summ.summonerLevel; }
+
       // Rango actual. Antes del inicio se va pisando la "foto" inicial.
       if (now <= endTs + 3 * 3600 * 1000) {
         const entries = (await get(`${platform}/lol/league/v4/entries/by-puuid/${st.puuid}`)) || [];
@@ -128,6 +132,7 @@ export async function run({ apiKey, fetchImpl, now = Date.now(), log = console.l
   const standings = computeStandings(config, store, now);
   const out = {
     title: config.title,
+    subtitle: config.subtitle || '',
     start: config.start,
     end: config.end,
     scoring: config.scoring,
