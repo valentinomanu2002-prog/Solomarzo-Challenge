@@ -271,7 +271,16 @@
   .hero-over .sub { font-size: clamp(12px, 1vw, 15px); text-shadow: 0 2px 8px rgba(0,0,0,.95); }
   .hero-over .status { margin-top: 14px; }
   .kpibar { max-width: 1180px; margin: -28px auto 0; padding: 0 18px 22px; position: relative; }
-  .kpibar .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .kpibar .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .kpi .s { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  @media (max-width: 1100px) { .kpibar .kpis { grid-template-columns: repeat(3, 1fr); } }
+  .divider { display: flex; align-items: center; gap: 18px; margin: 70px 0 6px; scroll-margin-top: 80px; }
+  .divider i { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-dark) 30%, var(--gold)); position: relative; }
+  .divider i:last-child { background: linear-gradient(90deg, var(--gold), var(--gold-dark) 70%, transparent); }
+  .divider i::after { content: ""; position: absolute; top: -4px; width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid var(--gold); background: var(--bg); }
+  .divider i:first-child::after { right: 0; } .divider i:last-child::after { left: 0; }
+  .divider span { font-family: var(--display); font-weight: 800; font-size: clamp(22px, 3vw, 34px); letter-spacing: 3px; text-transform: uppercase;
+    background: linear-gradient(180deg, #f7efd9 0%, #c8aa6e 60%, #8a6a32 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .kpi { position: relative; padding: 14px 16px; background: linear-gradient(180deg, rgba(20,34,62,.92), rgba(10,20,40,.92)); border: 1px solid #4a3c22; box-shadow: inset 0 1px 0 rgba(240,230,210,.08), 0 10px 30px rgba(0,0,0,.45); }
   .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(180deg, var(--gold), var(--gold-dark)); }
   .kpi .k { text-transform: uppercase; letter-spacing: .8px; font-size: 11.5px; text-shadow: none; }
@@ -310,18 +319,17 @@
     .banner .shade { background: linear-gradient(180deg, rgba(1,10,19,.6) 0%, rgba(1,10,19,0) 25%, rgba(1,10,19,0) 60%, #030d1a 100%); }
     .kpibar { margin-top: 0; padding-top: 14px; }
     .kpibar .kpis { grid-template-columns: repeat(2, 1fr); }
+    .kpibar .kpi:last-child { grid-column: span 2; }
   }
 </style>
 </head>
 <body>
 <div class="navbar" id="navbar">
   <nav class="main">
-    <a class="brand" href="#clasificacion"><img src="img/logo.png" alt=""><span id="brandName">Solomarzo</span></a>
+    <a class="brand" href="#general"><img src="img/logo.png" alt=""><span id="brandName">Solomarzo</span></a>
     <div class="tabs-main" id="mainTabs">
-      <a href="#clasificacion" data-t="clasificacion">Clasificación</a>
+      <a href="#general" data-t="general">General</a>
       <a href="#partidas" data-t="partidas">Partidas</a>
-      <a href="#estadisticas" data-t="estadisticas">Estadísticas</a>
-      <a href="#graficos" data-t="graficos">Gráficos</a>
       <a href="#reglas" data-t="reglas">Reglas</a>
     </div>
     </nav>
@@ -344,24 +352,14 @@
 <main class="wrap">
   <div class="updated" id="updated"></div>
 
-  <section class="tab" id="t-clasificacion">
+  <section class="tab" id="t-general">
+    <div id="b-clasificacion">
     <h2>Podio</h2>
     <div class="podium" id="podium"></div>
     <h2>Tabla de posiciones</h2>
     <div class="panel deco scroll"><table id="board"></table></div>
-  </section>
-
-  <section class="tab" id="t-partidas">
-    <h2>Partidas</h2>
-    <div class="filters">
-      <div class="chips" id="fPlayer"></div>
-      <div class="chips" id="fQueue"></div>
-      <div class="chips" id="fResult"></div>
     </div>
-    <div id="matchList"></div>
-  </section>
-
-  <section class="tab" id="t-estadisticas">
+    <div class="divider" id="b-estadisticas"><i></i><span>Estadísticas</span><i></i></div>
     <div class="subtabs" id="statTabs">
       <button data-s="general">General</button>
       <button data-s="jugadores">Jugadores</button>
@@ -370,9 +368,7 @@
       <button data-s="records">Récords</button>
     </div>
     <div id="statBody"></div>
-  </section>
-
-  <section class="tab" id="t-graficos">
+    <div class="divider" id="b-graficos"><i></i><span>Gráficos</span><i></i></div>
     <div class="subtabs" id="chartTabs">
       <button data-c="puntos">Puntos</button>
       <button data-c="rango">Rango</button>
@@ -385,6 +381,18 @@
       <div class="muted small" id="chartNote" style="margin-top:6px"></div>
     </div>
   </section>
+
+  <section class="tab" id="t-partidas">
+    <h2>Partidas</h2>
+    <div class="filters">
+      <div class="chips" id="fPlayer"></div>
+      <div class="chips" id="fQueue"></div>
+      <div class="chips" id="fResult"></div>
+    </div>
+    <div id="matchList"></div>
+  </section>
+
+
 
   <section class="tab" id="t-reglas">
     <h2>Cómo se suman los puntos</h2>
@@ -444,10 +452,21 @@ async function main() {
 
   const all = allMatches();
   const champs = new Set(all.map((m) => m.champion));
-  const kills = all.reduce((a, m) => a + m.k, 0);
-  const avgDur = all.length ? all.reduce((a, m) => a + m.duration, 0) / all.length : 0;
-  document.getElementById('kpis').innerHTML = [['Partidas jugadas', all.length], ['Campeones distintos', champs.size], ['Asesinatos', kills], ['Duración media', all.length ? mmss(avgDur) : '-']]
-    .map(([k, v]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  const wins = all.filter((m) => m.win).length;
+  const soloDiv = data.players.reduce((a, p) => a + (p.rank?.solo?.divisions || 0), 0);
+  const flexDiv = data.players.reduce((a, p) => a + (p.rank?.flex?.divisions || 0), 0);
+  const sign = (n) => (n > 0 ? '+' : '') + n;
+  // Racha activa: victorias seguidas desde la ultima partida de cada uno.
+  const streaks = data.players.map((p) => { let n = 0; for (const m of p.matches.filter((x) => x.counted)) { if (m.win) n++; else break; } return { p, n }; }).sort((a, b) => b.n - a.n);
+  const top = streaks[0];
+  const kpis = [
+    ['Partidas jugadas', all.length, `${all.filter((m) => m.queue === 420).length} Solo/Duo · ${all.filter((m) => m.queue === 440).length} Flex`],
+    ['Winrate del grupo', all.length ? pct(wins / all.length) : '-', `${wins}V ${all.length - wins}D`],
+    ['Divisiones subidas', sign(soloDiv + flexDiv), `Solo/Duo ${sign(soloDiv)} · Flex ${sign(flexDiv)}`],
+    ['Racha en curso', top && top.n ? `${top.n}V` : '-', top && top.n ? `de ${esc(top.p.nick)}${top.n >= 3 ? ' · en racha' : ''}` : 'nadie viene ganando'],
+    ['Campeones distintos', champs.size, `${all.length ? fmt(all.length / Math.max(1, champs.size)) : 0} partidas por campeón`],
+  ];
+  document.getElementById('kpis').innerHTML = kpis.map(([k, v, sub]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`).join('');
 
   renderPodium(); renderBoard(); setupMatches(); setupStats(); setupCharts(); renderRules();
   window.addEventListener('hashchange', route);
@@ -461,13 +480,21 @@ function allMatches() {
 function navScroll() { document.getElementById('navbar').classList.toggle('solid', window.scrollY > 30); }
 window.addEventListener('scroll', navScroll, { passive: true });
 function route() {
-  const t = (location.hash || '#clasificacion').slice(1);
-  const ok = ['clasificacion', 'partidas', 'estadisticas', 'graficos', 'reglas'].includes(t) ? t : 'clasificacion';
+  const t = (location.hash || '#general').slice(1);
+  // Links viejos (#clasificacion, #estadisticas, #graficos) llevan a esa parte de General.
+  const block = ['clasificacion', 'estadisticas', 'graficos'].includes(t) ? t : null;
+  const ok = block ? 'general' : (['general', 'partidas', 'reglas'].includes(t) ? t : 'general');
   document.querySelectorAll('section.tab').forEach((s) => s.classList.toggle('on', s.id === 't-' + ok));
   document.querySelectorAll('#mainTabs a').forEach((a) => a.classList.toggle('on', a.dataset.t === ok));
-  if (ok === 'graficos') drawChart();
-  const mainTop = document.querySelector('main').getBoundingClientRect().top + window.scrollY - document.getElementById('navbar').offsetHeight - 8;
-  if (window.scrollY > mainTop) window.scrollTo({ top: mainTop });
+  if (ok === 'general') drawChart();
+  const navH = document.getElementById('navbar').offsetHeight;
+  if (block) {
+    const el = document.getElementById('b-' + block);
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - navH - 10 });
+  } else {
+    const mainTop = document.querySelector('main').getBoundingClientRect().top + window.scrollY - navH - 8;
+    if (window.scrollY > mainTop) window.scrollTo({ top: mainTop });
+  }
   navScroll();
 }
 
@@ -734,7 +761,7 @@ let chartTab = 'puntos', rankQueue = 'solo';
 function setupCharts() {
   document.getElementById('chartTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { chartTab = b.dataset.c; drawChart(); } });
   document.getElementById('chartHead').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) { rankQueue = b.dataset.q; drawChart(); } });
-  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (document.getElementById('t-graficos').classList.contains('on')) drawChart(); }, 150); });
+  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (document.getElementById('t-general').classList.contains('on')) drawChart(); }, 150); });
 }
 
 function niceStep(raw) {
