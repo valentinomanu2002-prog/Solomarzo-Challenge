@@ -1,0 +1,27 @@
+{
+  "title": "Solo Q Challenge",
+  "platform": "la2",
+  "regionalRouting": "americas",
+  "start": "2026-12-15T00:00:00-03:00",
+  "end": "2027-01-31T23:59:59-03:00",
+  "timezone": "America/Argentina/Buenos_Aires",
+  "players": [
+    { "riotId": "Jugador1#LAS", "nick": "Jugador 1" },
+    { "riotId": "Jugador2#LAS", "nick": "Jugador 2" },
+    { "riotId": "Jugador3#LAS", "nick": "Jugador 3" },
+    { "riotId": "Jugador4#LAS", "nick": "Jugador 4" },
+    { "riotId": "Jugador5#LAS", "nick": "Jugador 5" }
+  ],
+  "scoring": {
+    "win": 10,
+    "loss": -6,
+    "bonusPerMetric": 1,
+    "tieCountsHalf": true,
+    "streakFrom": 3,
+    "streakBonus": 2,
+    "queueMultiplier": { "420": 1, "440": 0.75 },
+    "divisionPoints": { "420": 5, "440": 3 },
+    "minGames": 20,
+    "maxGamesPerDay": null
+  }
+}
