@@ -271,7 +271,8 @@
 </div>
 <header class="top">
   <div class="banner">
-    <img class="photo" src="img/banner.jpg" alt="Solomarzo Challenge" onerror="this.remove()">
+    <img class="photo" id="bannerImg" alt="Solomarzo Challenge" onerror="this.remove()">
+    <script>document.getElementById('bannerImg').src = 'img/banner.jpg?v=' + Math.floor(Date.now() / 600000);</script>
     <div class="shade"></div>
   </div>
   <div class="hero" style="max-width:1180px;margin-left:auto;margin-right:auto">
@@ -706,7 +707,12 @@ function drawChart() {
       return { p, pts };
     });
     if (!series.some((s) => s.pts.length)) { box.innerHTML = '<div class="empty">Todavía no hay historial de rango.</div>'; return; }
-    return lineChart(box, { xmin: start, xmax: Math.max(end, start + 3600000), series, step: true,
+    // Riot no guarda historial de rango: el grafico arranca desde el primer registro del robot.
+    const firstT = Math.min(...ps.flatMap((p) => (p.rankHistory || []).map((h) => h.t)));
+    const x0 = Math.max(start, firstT);
+    if (firstT > start) note.textContent = `Rango de cada uno desde el ${fmtDate(firstT)}, cuando el robot empezó a registrarlo (Riot no guarda el historial de rango). Se actualiza cada vez que cambian los LP.`;
+    for (const s of series) s.pts.forEach((q) => { q.x = Math.max(q.x, x0); });
+    return lineChart(box, { xmin: x0, xmax: Math.max(end, x0 + 3600000), series, step: true,
       xTicks: (x0, x1) => { const out = []; for (let t = x0; t <= x1; t += 86400000) out.push(t); return out; },
       xLabel: (t) => new Date(t).toLocaleDateString('es-AR', { timeZone: TZ, day: '2-digit', month: '2-digit' }),
       yFmt: (v) => { const t = TIERS[Math.min(9, Math.floor(v / 400))]; return v >= 2800 ? TIER[t] : `${TIER[t]} ${DIVS[Math.floor((v % 400) / 100)]}`; },
