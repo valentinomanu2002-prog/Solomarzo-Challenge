@@ -224,7 +224,10 @@ export function computeStandings(config, store, now = Date.now()) {
     for (const m of cnt) roles[m.position || 'OTRO'] = (roles[m.position || 'OTRO'] || 0) + 1;
 
     // Historial de rango (desde el inicio del challenge).
-    const rh = (st.rankHistory || []).filter((h) => h.t >= startTs - 6 * 3600 * 1000 && h.t <= endTs + 3 * 3600 * 1000);
+    // Incluye el ultimo registro anterior al inicio, para que el grafico arranque con el rango inicial.
+    const allRh = Array.isArray(st.rankHistory) ? st.rankHistory : [];
+    const before = allRh.filter((h) => h.t < startTs);
+    const rh = [...(before.length ? [before[before.length - 1]] : []), ...allRh.filter((h) => h.t >= startTs && h.t <= endTs + 3 * 3600 * 1000)];
 
     return {
       riotId: cfgP.riotId,
