@@ -6,11 +6,11 @@
   "end": "2027-01-31T23:59:59-03:00",
   "timezone": "America/Argentina/Buenos_Aires",
   "players": [
-    { "despilfarrador#2977": "Jugador1#LAS", "nick": "Tino" },
-    { "ramitagram01#LAS": "Jugador2#LAS", "nick": "Rama" },
-    { "Curlinting#LAS": "Jugador3#LAS", "nick": "Curli" },
-    { "CreyenteDeDios#9336": "Jugador4#LAS", "nick": "Mati" },
-    { "riotId": "Jugador5#LAS", "nick": "Mencha" }
+    { "riotId": "despilfarrador#2977", "nick": "Tino" },
+    { "riotId": "ramitagram01#LAS", "nick": "Rama" },
+    { "riotId": "Curlinting#LAS", "nick": "Curli" },
+    { "riotId": "CreyenteDeDios#9336", "nick": "Mati" },
+    { "riotId": "NOMBRE#TAG", "nick": "Mencha" }
   ],
   "scoring": {
     "win": 10,
