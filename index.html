@@ -448,7 +448,7 @@ async function main() {
   else if (now <= end) { const d = Math.ceil((end - now) / 86400000); st = d <= 1 ? 'Último día' : `Faltan ${d} días`; }
   else st = 'Finalizado';
   document.querySelector('#status span').textContent = st;
-  document.getElementById('updated').textContent = 'Actualizado ' + fmtDate(data.updatedAt) + ' · se actualiza cada 30 minutos';
+  document.getElementById('updated').textContent = 'Actualizado ' + fmtDate(data.updatedAt) + ' · se actualiza cada 15 minutos';
 
   const all = allMatches();
   const champs = new Set(all.map((m) => m.champion));
