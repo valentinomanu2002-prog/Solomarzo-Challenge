@@ -134,7 +134,7 @@ export function computeStandings(config, store, now = Date.now()) {
   const players = config.players.map((cfgP, slot) => {
     const st = store.players[cfgP.riotId] || {};
     const raw = Object.values(st.matches || {})
-      .filter((m) => m && !m.remake && m.duration >= 300 && m.start >= startTs && m.start <= endTs && (m.queue === QUEUE_SOLO || m.queue === QUEUE_FLEX))
+      .filter((m) => m && !m.remake && m.duration >= 600 && m.start >= startTs && m.start <= endTs && (m.queue === QUEUE_SOLO || m.queue === QUEUE_FLEX))
       .sort((a, b) => a.start - b.start);
 
     // Deteccion de duo en Solo/Duo (Riot no informa si jugaste en grupo):
