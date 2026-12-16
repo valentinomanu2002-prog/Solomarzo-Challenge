@@ -50,15 +50,9 @@ jobs:
           done
           exit 1
 
-  publicar:
+  empaquetar:
     needs: update
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    concurrency:
-      group: pages
-      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
@@ -67,5 +61,16 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
+
+  publicar:
+    needs: empaquetar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
