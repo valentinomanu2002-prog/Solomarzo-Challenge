@@ -190,6 +190,11 @@
   .stats4 span { font-size: 11px; color: var(--text-secondary); }
   .rolechips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
   .rolechips span { font-size: 12px; border: 1px solid var(--border); padding: 1px 7px; color: var(--text-secondary); }
+  .roles-wr { margin-top: 6px; }
+  .rw { display: grid; grid-template-columns: 62px 1fr 42px 62px; gap: 8px; align-items: center; font-size: 13px; margin: 4px 0; }
+  .rbar { height: 8px; background: var(--loss); opacity: .85; }
+  .rbar .bw { height: 100%; background: var(--win); }
+  .rv { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
   .award .k { font-size: 11.5px; text-transform: uppercase; letter-spacing: .8px; color: var(--gold); font-weight: 600; }
   .award .v { font-family: var(--display); font-weight: 700; font-size: 21px; margin-top: 4px; }
   .award .s { font-size: 13px; color: var(--text-secondary); }
@@ -410,6 +415,8 @@ const DIVS = ['IV', 'III', 'II', 'I'];
 const POS = { TOP: 'Top', JUNGLE: 'Jungla', MIDDLE: 'Mid', BOTTOM: 'ADC', UTILITY: 'Support', OTRO: 'Otro' };
 const QUEUE = { 420: 'Solo/Duo', 440: 'Flex' };
 const TZ = 'America/Argentina/Buenos_Aires';
+const CNAME = { MonkeyKing: 'Wukong', FiddleSticks: 'Fiddlesticks' };
+const cn = (c) => CNAME[c] || c;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const color = (p) => `var(--series-${p.slot % 8})`;
 const fmt = (n, d = 1) => Number(n).toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -579,7 +586,7 @@ function matchHtml(m) {
   return `<div class="match ${m.win ? 'w' : 'l'} ${m.counted ? '' : 'off'}">
     <div class="mrow">
       ${champTag(m.champion)}
-      <div><div><b>${esc(m.champion)}</b> <span class="muted small">${POS[m.position] || ''}</span></div>
+      <div><div><b>${esc(cn(m.champion))}</b> <span class="muted small">${POS[m.position] || ''}</span></div>
         <div class="small"><span class="dot" style="background:${color(p)}"></span> ${esc(p.nick)} · ${qHtml(m.queue, m)}</div>
         <div class="muted small"><span class="res">${m.win ? 'Victoria' : 'Derrota'}</span> · ${m.k}/${m.d}/${m.a} · ${mmss(m.duration)} · ${fmtDate(m.start)}</div></div>
       <div class="c-kda"><b>${m.k} / <span class="down">${m.d}</span> / ${m.a}</b><div class="muted small">${fmt(kda, 2)} KDA · ${pct(m.me.kp)} KP</div></div>
@@ -619,12 +626,12 @@ function detailHtml(m) {
     if (!has(m, 'teams')) return '';
     const ps = m.teams.filter((x) => x.t === t);
     const maxD = Math.max(1, ...m.teams.map((x) => x.dmg));
-    return `<div class="team"><h4 class="${(t === 1) === m.win ? '' : ''}" style="color:${(t === 1) === m.win ? 'var(--win)' : 'var(--loss)'}">${title} · ${(t === 1) === m.win ? 'Victoria' : 'Derrota'}</h4>${ps.map((x) => `<div class="pl ${x.me ? 'me' : ''}">${champTag(x.c, '')}<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.n || x.c)}</div><div class="num">${x.k}/${x.d}/${x.a}</div><div title="Daño a campeones"><div style="height:6px;background:#0b1830"><div style="height:6px;width:${Math.round((x.dmg / maxD) * 100)}%;background:var(--gold)"></div></div><span class="muted" style="font-size:11px">${k1(x.dmg)}</span></div></div>`).join('')}</div>`;
+    return `<div class="team"><h4 class="${(t === 1) === m.win ? '' : ''}" style="color:${(t === 1) === m.win ? 'var(--win)' : 'var(--loss)'}">${title} · ${(t === 1) === m.win ? 'Victoria' : 'Derrota'}</h4>${ps.map((x) => `<div class="pl ${x.me ? 'me' : ''}">${champTag(x.c, '')}<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.n || cn(x.c))}</div><div class="num">${x.k}/${x.d}/${x.a}</div><div title="Daño a campeones"><div style="height:6px;background:#0b1830"><div style="height:6px;width:${Math.round((x.dmg / maxD) * 100)}%;background:var(--gold)"></div></div><span class="muted" style="font-size:11px">${k1(x.dmg)}</span></div></div>`).join('')}</div>`;
   };
   return `${why}<div class="dgrid">
     <div>
       <h3>Puntos: <span class="${m.points >= 0 ? 'up' : 'down'}">${m.counted ? fmtPts(m.points) : '0'}</span> <span class="muted small" style="font-weight:400">(${parts.join(' · ')})</span></h3>
-      <table class="vs"><tr><th></th><th class="num">${esc(m.champion)}</th><th class="num">${m.oppChampion ? 'vs ' + esc(m.oppChampion) : 'Rival (prom.)'}</th><th class="num">Pts</th></tr>${vsRows}</table>
+      <table class="vs"><tr><th></th><th class="num">${esc(cn(m.champion))}</th><th class="num">${m.oppChampion ? 'vs ' + esc(cn(m.oppChampion)) : 'Rival (prom.)'}</th><th class="num">Pts</th></tr>${vsRows}</table>
       <div style="margin-top:12px">${kv}</div>
     </div>
     <div>${team(1, 'Su equipo')}<div style="height:10px"></div>${team(2, 'Rivales')}</div>
@@ -666,7 +673,7 @@ function statGeneral(all) {
   const most = ch.slice().sort((a, b) => b.games - a.games)[0];
   const winner = ch.filter((c) => c.games >= 3).sort((a, b) => b.wins / b.games - a.wins / a.games || b.games - a.games)[0];
   const deadly = ch.slice().sort((a, b) => b.k - a.k)[0];
-  const feat = (k, c, big, s) => c ? `<div class="panel deco feature"><div class="k">${k}</div><div class="row">${champTag(c.champion)}<div class="v">${esc(c.champion)}</div><div class="big">${big}</div></div><div class="s">${s}</div></div>` : '';
+  const feat = (k, c, big, s) => c ? `<div class="panel deco feature"><div class="k">${k}</div><div class="row">${champTag(c.champion)}<div class="v">${esc(cn(c.champion))}</div><div class="big">${big}</div></div><div class="s">${s}</div></div>` : '';
   const ps = DATA.players.filter((p) => p.games);
   const wTot = all.filter((m) => m.win).length;
   return `<div class="grid g3">
@@ -690,13 +697,20 @@ function statPlayers() {
   const ps = DATA.players.slice().sort((a, b) => a.slot - b.slot);
   return `<div class="grid g2">${ps.map((p) => {
     const top = (p.champions || []).slice(0, 3);
-    const roles = Object.entries(p.roles || {}).sort((a, b) => b[1] - a[1]);
+    // Winrate por rol, con las partidas que cuentan.
+    const byRole = {};
+    for (const m of p.matches.filter((x) => x.counted)) {
+      const r = (byRole[m.position || 'OTRO'] ??= { g: 0, w: 0 });
+      r.g++; r.w += m.win ? 1 : 0;
+    }
+    const roles = Object.entries(byRole).sort((a, b) => b[1].g - a[1].g);
     return `<div class="panel deco pcard">
       <div class="head">${avatar(p)}<div style="min-width:0"><div class="name">${esc(p.nick)}</div><div class="muted small">${esc(p.riotId)}</div><div class="small">${tierHtml(p.rank.solo.current)}${p.level ? ` <span class="muted">· Nv ${p.level}</span>` : ''}</div></div>
         <div style="margin-left:auto;text-align:right;white-space:nowrap"><div class="total">${num(p.total)}</div><div class="muted small">${p.wins}V ${p.losses}D</div><div class="muted small">${p.games ? pct(p.winrate) : '-'}</div></div></div>
       <div class="muted small" style="text-transform:uppercase;letter-spacing:.6px">Campeones más jugados</div>
-      ${top.length ? top.map((c) => `<div class="tchamp">${champTag(c.champion)}<div><b>${esc(c.champion)}</b><div class="muted small">${c.games} partidas · ${fmt((c.k + c.a) / Math.max(1, c.d), 2)} KDA</div></div><div class="${c.wins / c.games >= .5 ? 'up' : 'down'}">${pct(c.wins / c.games)}</div></div>`).join('') : '<div class="muted small">Sin partidas todavía.</div>'}
-      <div class="rolechips">${roles.map(([r, n]) => `<span>${POS[r] || r} ${n}</span>`).join('')}</div>
+      ${top.length ? top.map((c) => `<div class="tchamp">${champTag(c.champion)}<div><b>${esc(cn(c.champion))}</b><div class="muted small">${c.games} partida${c.games === 1 ? '' : 's'} · ${fmt((c.k + c.a) / Math.max(1, c.d), 2)} KDA</div></div><div class="${c.wins / c.games >= .5 ? 'up' : 'down'}">${pct(c.wins / c.games)}</div></div>`).join('') : '<div class="muted small">Sin partidas todavía.</div>'}
+      <div class="muted small" style="text-transform:uppercase;letter-spacing:.6px;margin-top:12px">Winrate por rol</div>
+      ${roles.length ? `<div class="roles-wr">${roles.map(([r, x]) => `<div class="rw"><span class="rn">${POS[r] || r}</span><div class="rbar"><div class="bw" style="width:${(x.w / x.g) * 100}%"></div></div><span class="rv ${x.w / x.g >= .5 ? 'up' : 'down'}">${pct(x.w / x.g)}</span><span class="muted small">${x.w}V ${x.g - x.w}D</span></div>`).join('')}</div>` : '<div class="muted small">Sin partidas todavía.</div>'}
       <div class="stats4">
         <div><b>${p.games ? fmt(p.kda, 2) : '-'}</b><span>KDA</span></div>
         <div><b>${p.games ? pct(p.kp) : '-'}</b><span>Part. en kills</span></div>
@@ -731,7 +745,7 @@ function statCompare() {
 function statChamps(all) {
   const ch = champAgg(all).sort((a, b) => b.games - a.games || b.wins - a.wins);
   return `<div class="panel deco scroll"><table><tr><th>Campeón</th><th class="num">Partidas</th><th class="num">Winrate</th><th class="num">KDA</th><th>Quién lo juega</th></tr>
-    ${ch.map((c) => `<tr><td><div class="who">${champTag(c.champion)}<b>${esc(c.champion)}</b></div></td><td class="num">${c.games}</td><td class="num ${c.wins / c.games >= .5 ? 'up' : 'down'}">${pct(c.wins / c.games)}</td><td class="num">${fmt((c.k + c.a) / Math.max(1, c.d), 2)}</td><td class="small">${Object.entries(c.by).sort((a, b) => b[1].g - a[1].g).map(([n, b]) => `${esc(n)} ${b.w}-${b.g - b.w}`).join(' · ')}</td></tr>`).join('')}</table></div>`;
+    ${ch.map((c) => `<tr><td><div class="who">${champTag(c.champion)}<b>${esc(cn(c.champion))}</b></div></td><td class="num">${c.games}</td><td class="num ${c.wins / c.games >= .5 ? 'up' : 'down'}">${pct(c.wins / c.games)}</td><td class="num">${fmt((c.k + c.a) / Math.max(1, c.d), 2)}</td><td class="small">${Object.entries(c.by).sort((a, b) => b[1].g - a[1].g).map(([n, b]) => `${esc(n)} ${b.w}-${b.g - b.w}`).join(' · ')}</td></tr>`).join('')}</table></div>`;
 }
 
 function statRecords(all) {
@@ -745,11 +759,11 @@ function statRecords(all) {
   const kda = best((p) => p.kda); out.push(card('Mejor KDA', esc(kda.nick), fmt(kda.kda, 2)));
   const rs = best((p) => p.maxStreak); out.push(card('Racha más larga', esc(rs.nick), `${rs.maxStreak} victorias seguidas`));
   const mg = best((p) => p.games); out.push(card('El que más juega', esc(mg.nick), `${mg.games} partidas`));
-  const bg = top((m) => m.points); out.push(card('Mejor partida', esc(bg.player.nick), `${esc(bg.champion)} ${bg.k}/${bg.d}/${bg.a} · ${fmtPts(bg.points)} pts`));
-  const mk = top((m) => m.k); out.push(card('Más kills en una partida', esc(mk.player.nick), `${mk.k} con ${esc(mk.champion)}`));
-  if (all.some((m) => has(m, 'dmg'))) { const md = top((m) => m.dmg || 0); out.push(card('Más daño en una partida', esc(md.player.nick), `${k1(md.dmg)} con ${esc(md.champion)}`)); }
-  const cs = top((m) => m.cs / (m.duration / 60)); out.push(card('Mejor CS/min en una partida', esc(cs.player.nick), `${fmt(cs.cs / (cs.duration / 60))} con ${esc(cs.champion)}`));
-  const vi = top((m) => m.me.vision); out.push(card('Más visión en una partida', esc(vi.player.nick), `${Math.round(vi.me.vision)} con ${esc(vi.champion)}`));
+  const bg = top((m) => m.points); out.push(card('Mejor partida', esc(bg.player.nick), `${esc(cn(bg.champion))} ${bg.k}/${bg.d}/${bg.a} · ${fmtPts(bg.points)} pts`));
+  const mk = top((m) => m.k); out.push(card('Más kills en una partida', esc(mk.player.nick), `${mk.k} con ${esc(cn(mk.champion))}`));
+  if (all.some((m) => has(m, 'dmg'))) { const md = top((m) => m.dmg || 0); out.push(card('Más daño en una partida', esc(md.player.nick), `${k1(md.dmg)} con ${esc(cn(md.champion))}`)); }
+  const cs = top((m) => m.cs / (m.duration / 60)); out.push(card('Mejor CS/min en una partida', esc(cs.player.nick), `${fmt(cs.cs / (cs.duration / 60))} con ${esc(cn(cs.champion))}`));
+  const vi = top((m) => m.me.vision); out.push(card('Más visión en una partida', esc(vi.player.nick), `${Math.round(vi.me.vision)} con ${esc(cn(vi.champion))}`));
   const pd = best((p) => p.avgBonus); out.push(card('Mejor rendimiento vs su rival', esc(pd.nick), `${fmtPts(Math.round(pd.avgBonus * 100) / 100)} por partida`));
   const pen = ps.filter((p) => p.pentas).sort((a, b) => b.pentas - a.pentas)[0]; if (pen) out.push(card('Pentakills', esc(pen.nick), `${pen.pentas} penta${pen.pentas > 1 ? 's' : ''}`));
   const fb = best((p) => p.firstBloods); if (fb && fb.firstBloods) out.push(card('Más primeras sangres', esc(fb.nick), `${fb.firstBloods} partidas`));
