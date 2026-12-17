@@ -27,5 +27,6 @@
     "maxGamesPerDay": 7,
     "maxGamesTotal": 120
   },
-  "subtitle": "Solo/Duo y Flex · LAS"
+  "subtitle": "Solo/Duo y Flex · LAS",
+  "notDuo": ["LA2_1645036980", "LA2_1645063679"]
 }
