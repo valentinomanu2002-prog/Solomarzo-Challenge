@@ -167,6 +167,9 @@
   .team .pl img { width: 26px; height: 26px; }
   .team .pl.me { background: rgba(200,170,110,.12); }
   .team h4 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+  .mid { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 10px; }
+  .mid code { color: var(--gold-2); background: #0b1830; border: 1px solid var(--border); padding: 1px 6px; }
+  .mid .copy { margin-left: 6px; background: #0b1830; border: 1px solid var(--gold-dark); color: var(--gold-2); padding: 1px 8px; cursor: pointer; font-size: 12px; }
   .more { display: block; margin: 12px auto 0; background: #0b1830; border: 1px solid var(--gold-dark); padding: 8px 18px; cursor: pointer; }
 
   /* Estadisticas */
@@ -559,6 +562,8 @@ function setupMatches() {
   });
   document.getElementById('matchList').addEventListener('click', (e) => {
     if (e.target.closest('.more')) { MF.limit += 30; renderMatches(); return; }
+    const cp = e.target.closest('.copy');
+    if (cp) { navigator.clipboard?.writeText(cp.dataset.copy).then(() => { cp.textContent = 'Copiado'; setTimeout(() => (cp.textContent = 'Copiar'), 1500); }); return; }
     const row = e.target.closest('.mrow'); if (row) row.parentElement.classList.toggle('open');
   });
   renderMatches();
@@ -628,7 +633,8 @@ function detailHtml(m) {
     const maxD = Math.max(1, ...m.teams.map((x) => x.dmg));
     return `<div class="team"><h4 class="${(t === 1) === m.win ? '' : ''}" style="color:${(t === 1) === m.win ? 'var(--win)' : 'var(--loss)'}">${title} · ${(t === 1) === m.win ? 'Victoria' : 'Derrota'}</h4>${ps.map((x) => `<div class="pl ${x.me ? 'me' : ''}">${champTag(x.c, '')}<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.n || cn(x.c))}</div><div class="num">${x.k}/${x.d}/${x.a}</div><div title="Daño a campeones"><div style="height:6px;background:#0b1830"><div style="height:6px;width:${Math.round((x.dmg / maxD) * 100)}%;background:var(--gold)"></div></div><span class="muted" style="font-size:11px">${k1(x.dmg)}</span></div></div>`).join('')}</div>`;
   };
-  return `${why}<div class="dgrid">
+  const idLine = `<div class="mid">Código de partida: <code>${esc(m.id)}</code> <button class="copy" data-copy="${esc(m.id)}">Copiar</button></div>`;
+  return `${why}${idLine}<div class="dgrid">
     <div>
       <h3>Puntos: <span class="${m.points >= 0 ? 'up' : 'down'}">${m.counted ? fmtPts(m.points) : '0'}</span> <span class="muted small" style="font-weight:400">(${parts.join(' · ')})</span></h3>
       <table class="vs"><tr><th></th><th class="num">${esc(cn(m.champion))}</th><th class="num">${m.oppChampion ? 'vs ' + esc(cn(m.oppChampion)) : 'Rival (prom.)'}</th><th class="num">Pts</th></tr>${vsRows}</table>
