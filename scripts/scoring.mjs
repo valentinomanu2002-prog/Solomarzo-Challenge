@@ -140,14 +140,17 @@ export function computeStandings(config, store, now = Date.now()) {
     // Deteccion de duo en Solo/Duo (Riot no informa si jugaste en grupo):
     // 1) seguro: un compañero de equipo es otro jugador del challenge;
     // 2) probable: el mismo compañero aparece en otra partida de Solo/Duo tuya dentro de 6 horas.
+    // Las partidas listadas en config.notDuo nunca cuentan como duo probable.
+    const notDuo = new Set(config.notDuo || []);
     const friendIds = new Map(config.players.filter((o) => o.riotId !== cfgP.riotId).map((o) => [uid(store.players[o.riotId]?.puuid), o.nick || o.riotId.split('#')[0]]));
-    const soloList = raw.filter((m) => m.queue === QUEUE_SOLO && m.teams);
+    const soloList = raw.filter((m) => m.queue === QUEUE_SOLO && m.teams && !notDuo.has(m.id));
     for (const m of raw) {
       m.duo = null;
       if (m.queue !== QUEUE_SOLO || !m.teams) continue;
       const mates = m.teams.filter((x) => x.t === 1 && !x.me && x.u);
       const friend = mates.find((x) => friendIds.has(x.u));
       if (friend) { m.duo = { with: friendIds.get(friend.u), sure: true }; continue; }
+      if (notDuo.has(m.id)) continue;
       const ids = new Set(mates.map((x) => x.u));
       const other = soloList.find((o) => o !== m && Math.abs(o.start - m.start) <= 6 * 3600 * 1000 && o.teams.some((x) => x.t === 1 && !x.me && ids.has(x.u)));
       if (other) {
