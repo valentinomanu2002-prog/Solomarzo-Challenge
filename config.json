@@ -24,7 +24,7 @@
     "duoMultiplier": 0.85,
     "divisionPoints": { "420": 10, "440": 5 },
     "minGames": 50,
-    "maxGamesPerDay": 7,
+    "maxGamesPerDay": null,
     "maxGamesTotal": 120
   },
   "subtitle": "Solo/Duo y Flex · LAS",
