@@ -329,6 +329,51 @@
     .kpibar .kpis { grid-template-columns: repeat(2, 1fr); }
     .kpibar .kpi:last-child { grid-column: span 2; }
   }
+  /* ===== Racha en orto: tarjeta prendida fuego ===== */
+  .kpi.fire { overflow: hidden; border-color: #ff7a1a; animation: fireGlow 1.6s ease-in-out infinite; }
+  .kpi.fire::before { background: linear-gradient(180deg, #ffd25a, #ff4d1a); }
+  .kpi.fire .k { color: #ffb347; }
+  .kpi.fire .v { color: #fff1d6; text-shadow: 0 0 12px rgba(255,140,40,.9), 0 0 2px #fff; }
+  .kpi.fire > .k, .kpi.fire > .v, .kpi.fire > .s { position: relative; z-index: 1; }
+  .flames { position: absolute; left: 0; right: 0; bottom: -6px; height: 70%; pointer-events: none; z-index: 0; filter: blur(1.5px); }
+  .flames i { position: absolute; bottom: 0; width: 34%; height: 100%; border-radius: 50% 50% 45% 45% / 70% 70% 30% 30%;
+    background: radial-gradient(ellipse at 50% 90%, rgba(255,240,170,.95) 0%, rgba(255,170,40,.85) 25%, rgba(255,80,20,.55) 55%, rgba(255,40,0,0) 75%);
+    transform-origin: 50% 100%; animation: flame 1.2s ease-in-out infinite; mix-blend-mode: screen; opacity: .55; }
+  .flames i:nth-child(1) { left: -8%; animation-delay: -.2s; height: 80%; }
+  .flames i:nth-child(2) { left: 10%; animation-delay: -.7s; }
+  .flames i:nth-child(3) { left: 28%; animation-delay: -.4s; height: 90%; }
+  .flames i:nth-child(4) { left: 46%; animation-delay: -1s; }
+  .flames i:nth-child(5) { left: 64%; animation-delay: -.1s; height: 85%; }
+  .flames i:nth-child(6) { left: 80%; animation-delay: -.55s; }
+  .flames i:nth-child(7) { left: 36%; width: 30%; animation-delay: -.85s; height: 60%; opacity: .8; }
+  .kpi.fire.hot .flames { height: 95%; }
+  .kpi.fire.hot .flames i { opacity: .8; animation-duration: .9s; }
+  @keyframes flame {
+    0%, 100% { transform: scale(1, 1) translateY(0) skewX(0); }
+    25% { transform: scale(1.08, 1.18) translateY(-4%) skewX(-4deg); }
+    50% { transform: scale(.94, .9) translateY(2%) skewX(3deg); }
+    75% { transform: scale(1.05, 1.12) translateY(-2%) skewX(-2deg); }
+  }
+  @keyframes fireGlow {
+    0%, 100% { box-shadow: 0 0 14px rgba(255,110,20,.45), inset 0 0 18px rgba(255,90,0,.25); }
+    50% { box-shadow: 0 0 28px rgba(255,140,30,.75), inset 0 0 26px rgba(255,120,20,.4); }
+  }
+
+  /* ===== Aura del primero ===== */
+  .aura-wrap { position: relative; width: fit-content; margin: 0 auto 8px; }
+  .aura-wrap .avatar { margin: 0; position: relative; z-index: 1; }
+  .aura { position: absolute; inset: -14px; border-radius: 50%; z-index: 0;
+    background: conic-gradient(from 0deg, rgba(255,215,120,0), #f7e2a6, rgba(10,200,185,.9), rgba(255,215,120,0) 40%, #c8aa6e, rgba(10,200,185,.7), rgba(255,215,120,0) 80%);
+    -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%, #000 68%, transparent 72%); mask: radial-gradient(circle, transparent 58%, #000 60%, #000 68%, transparent 72%);
+    filter: blur(2px) drop-shadow(0 0 10px rgba(247,226,166,.8)); animation: auraSpin 3.5s linear infinite; }
+  .aura::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; box-shadow: 0 0 30px 8px rgba(247,226,166,.35), 0 0 60px 16px rgba(10,200,185,.18); animation: auraPulse 2.2s ease-in-out infinite; }
+  .pod.p1 .crown { animation: crownFloat 2.2s ease-in-out infinite; }
+  @keyframes auraSpin { to { transform: rotate(360deg); } }
+  @keyframes auraPulse { 0%, 100% { opacity: .55; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.06); } }
+  @keyframes crownFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .flames i, .kpi.fire, .aura, .aura::after, .pod.p1 .crown { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -473,10 +518,10 @@ async function main() {
     ['Partidas jugadas', all.length, `${all.filter((m) => m.queue === 420).length} Solo/Duo · ${all.filter((m) => m.queue === 440).length} Flex`],
     ['Winrate del grupo', all.length ? pct(wins / all.length) : '-', `${wins}V ${all.length - wins}D`],
     ['Divisiones subidas', sign(soloDiv + flexDiv), `Solo/Duo ${sign(soloDiv)} · Flex ${sign(flexDiv)}`],
-    ['Racha en curso', top && top.n ? `${top.n}V` : '-', top && top.n ? `de ${esc(top.p.nick)}${top.n >= 3 ? ' · en racha' : ''}` : 'nadie viene ganando'],
+    ['Racha en orto', top && top.n ? `${top.n}V` : '-', top && top.n ? `de ${esc(top.p.nick)}${top.n >= 3 ? ' · imparable' : ''}` : 'nadie viene ganando', `fire${top && top.n >= 3 ? ' hot' : ''}`],
     ['Campeones distintos', champs.size, `${all.length ? fmt(all.length / Math.max(1, champs.size)) : 0} partidas por campeón`],
   ];
-  document.getElementById('kpis').innerHTML = kpis.map(([k, v, sub]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`).join('');
+  document.getElementById('kpis').innerHTML = kpis.map(([k, v, sub, cls]) => `<div class="kpi ${cls || ''}">${cls ? '<div class="flames"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' : ''}<div class="k">${k}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`).join('');
 
   renderPodium(); renderBoard(); setupMatches(); setupStats(); setupCharts(); renderRules();
   window.addEventListener('hashchange', route);
@@ -515,7 +560,7 @@ function renderPodium() {
   document.getElementById('podium').innerHTML = order.map((i) => {
     const p = ps[i];
     return `<div class="pod p${i + 1}">
-      ${i === 0 ? '<span class="crown"></span>' : ''}${avatar(p)}
+      ${i === 0 ? '<span class="crown"></span><div class="aura-wrap"><span class="aura"></span>' + avatar(p) + '</div>' : avatar(p)}
       <div class="name">${esc(p.nick)}</div>
       <div class="pts">${num(p.total)}</div>
       <div class="meta">${p.wins}V ${p.losses}D · ${p.games ? pct(p.winrate) : '-'}</div>
